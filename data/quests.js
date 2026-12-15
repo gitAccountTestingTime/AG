@@ -20,7 +20,7 @@ export const QUESTS = [
     title: 'Your First Request',
     client: 'Mira Brightdesk',
     description: 'Every new adventurer must complete one small request to prove the paperwork works. Tell the Guild Master one thing you are looking forward to this week.',
-    reward: reward(3, '[PLACEHOLDER] A small welcome treat from the Guild Master.'),
+    reward: reward(3, 'A small welcome treat from the Guild Master.'),
   },
 
   // ------------------------------------------------------------ Cooking Path

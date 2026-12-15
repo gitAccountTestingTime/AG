@@ -53,7 +53,8 @@ export async function playDialogue(lines, vars = {}, { settings } = {}) {
     if (finishTyping) finishTyping();
     else advance?.();
   };
-  box.addEventListener('click', onBoxActivate);
+  // Tap anywhere on the overlay to advance. The Skip button and choice buttons stop propagation.
+  backdrop.addEventListener('click', onBoxActivate);
   box.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();

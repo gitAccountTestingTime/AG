@@ -97,7 +97,7 @@ async function finishDialogue(choose) {
       const choice = [...document.querySelectorAll('.dialog-choices button')];
       const want = ${JSON.stringify(choose ?? null)};
       if (choice.length) { (choice.find((b) => want && b.textContent === want) ?? choice[0]).click(); return 'choice'; }
-      document.querySelector('.dialog-box')?.click(); return 'box';
+      document.querySelector('.dialog-backdrop')?.click(); return 'box';
     })()`);
     await sleep(clicked === 'choice' ? 150 : 60);
   }
@@ -138,7 +138,7 @@ try {
   for (let i = 0; i < 80 && (await evaluate(`!!document.querySelector('.dialog-backdrop')`)); i++) {
     if (await evaluate(`!!document.querySelector('.spotlight:not([hidden])')`)) sawSpotlight = true;
     if (i === 6) await shot('03-tutorial');
-    await evaluate(`document.querySelector('.dialog-box')?.click()`);
+    await evaluate(`document.querySelector('.dialog-backdrop')?.click()`);
     await sleep(70);
   }
   check('tutorial highlighted something', sawSpotlight);

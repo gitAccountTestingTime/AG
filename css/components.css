@@ -230,7 +230,7 @@ input[type='text'], input[type='number'], input[type='datetime-local'], select, 
 }
 
 /* Dialogue */
-.dialog-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(10, 6, 2, 0.35); }
+.dialog-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(10, 6, 2, 0.35); cursor: pointer; }
 .spotlight {
   position: fixed;
   border-radius: 10px;
