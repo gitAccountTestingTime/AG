@@ -34,14 +34,14 @@ export const QUESTS = [
   {
     id: 'food-02', path: 'cooking', category: 'Crafting', difficulty: 'E', placeholder: true,
     title: 'Bread for the Party',
-    description: 'The party grows hungry. Bake something and share it with the party.',
+    description: 'The party grows hungry. Bake a tasty treat and share it with the party!',
     reward: reward(8),
     prereqs: after('intro-01'),
   },
   {
     id: 'food-03', path: 'cooking', category: 'Crafting', difficulty: 'D', placeholder: true,
     title: 'The Elixir Brewer',
-    description: 'Brew a new drink you have never made before, and share it with the party.',
+    description: 'Brew a new drink you have never made before, and share it with the party during a night of fun.',
     reward: reward(15),
     prereqs: after('food-01', 'food-02'),
   },
@@ -56,7 +56,7 @@ export const QUESTS = [
     id: 'food-05', path: 'cooking', category: 'Crafting', difficulty: 'B', placeholder: true,
     title: 'The Grand Feast',
     description: 'The final trial of the Cooking Path: prepare a full homemade dinner.',
-    reward: reward(35, '[PLACEHOLDER] A legendary cooking-themed gift (nice bakeware).'),
+    reward: reward(35, 'A legendary grade cooking purchase (Bakeware or a knife set, your choice!).'),
     prereqs: after('food-03', 'food-04'),
   },
 
