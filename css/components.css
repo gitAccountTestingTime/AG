@@ -301,6 +301,8 @@ input[type='text'], input[type='number'], input[type='datetime-local'], select, 
 /* Seal */
 .seal-stage { text-align: center; color: var(--parchment); max-width: 360px; }
 .seal-backdrop { background: rgba(10, 6, 2, 0.94); }
+.seal-done { font-size: 4rem; }
+.seal-stage .btn { margin-top: 8px; }
 .seal-quest { font-size: 1.1rem; color: var(--gold); }
 .seal-wrap { display: flex; flex-direction: column; align-items: center; margin: 18px 0; }
 .seal {

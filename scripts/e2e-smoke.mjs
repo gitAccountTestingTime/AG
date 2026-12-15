@@ -163,7 +163,11 @@ try {
   await holdSeal(300);
   check('releasing early does not complete', !(await evaluate(`!!document.querySelector('.seal.sealed')`)));
   await holdSeal(1800);
-  check('celebration appears after full hold', await waitFor('.celebration', 4000));
+  check('hand-back confirmation appears after full hold', await waitFor('.seal-done', 4000));
+  check('no points awarded before the device is handed back', (await text('#earned-chip')) === '⭐ 0', await text('#earned-chip'));
+  await shot('07b-handback');
+  await evaluate(`document.querySelector('.seal-stage .btn-primary').click()`);
+  check('celebration appears after hand-back', await waitFor('.celebration', 4000));
   await sleep(1200);
   await shot('08-celebration');
   check('points shown', (await text('.cele-points-num')) === '3', await text('.cele-points-num'));

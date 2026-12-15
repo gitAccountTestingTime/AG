@@ -43,16 +43,29 @@ export async function abandonQuest(store, id) {
   return true;
 }
 
-// Resolves true once the seal is held for long enough, false if cancelled.
+// Resolves true once the seal is held for long enough and the device has been handed back,
+// false if cancelled.
 function verifySeal(store, title) {
   return new Promise((resolve) => {
     const finish = (value) => {
       backdrop.remove();
       resolve(value);
     };
+    // After the seal lands, ask the Guild Master to hand the device back before the celebration.
+    const showHandBack = () => {
+      const button = h('button', { type: 'button', class: 'btn btn-primary', text: 'Hand the device back', onclick: () => finish(true) });
+      stage.replaceChildren(
+        h('div', { class: 'seal-done', 'aria-hidden': 'true', text: '✅' }),
+        h('h2', { text: 'Verified!' }),
+        h('p', { class: 'seal-quest', text: title }),
+        h('p', { text: 'The Guild Master has sealed the quest. Please hand the device back to the adventurer.' }),
+        button,
+      );
+      button.focus();
+    };
     const seal = createSeal({
       label: 'Press and hold to seal',
-      onComplete: () => setTimeout(() => finish(true), 650),
+      onComplete: () => setTimeout(showHandBack, 650),
     });
     const stage = h('div', { class: 'seal-stage' },
       h('h2', { text: 'Guild Master Verification' }),
