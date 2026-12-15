@@ -21,7 +21,9 @@ export const INVITATION = {
 export const DIALOGUE = {
   registrationIntro: [
     { who: 'mira', mood: 'happy', text: `Welcome to the ${GUILD.name}! Please, come in. Mind the pile of paperwork.` },
-    { who: 'paige', mood: 'neutral', text: `We are ${GUILD.tagline.toLowerCase()}. Yes, that is the official motto. No, we cannot change it.` },
+    { who: 'mira', mood: 'wink', text: "I'm Mira Brightdesk, your guild receptionist! It is so nice to meet you." },
+    { who: 'paige', mood: 'neutral', text: "Paige Turner. Also a receptionist. Yes, I have heard the joke. No, it is not still funny. Never was." },
+    { who: 'paige', mood: 'neutral', text: `We are ${GUILD.tagline.toLowerCase()}. Yes, that is the official motto. No, we cannot change it. Believe me, I've asked.` },
     { who: 'mira', mood: 'happy', text: 'Fill out this registration form and we will get you an adventurer card!' },
   ],
   registrationDone: [
