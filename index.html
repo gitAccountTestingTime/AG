@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#3b2a1e">
+  <meta name="description" content="Side Quest Society - An Adventurers' Guild (We Got Distracted)">
+  <title>Side Quest Society</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <noscript><p>The Side Quest Society needs JavaScript to open its doors.</p></noscript>
+
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="topbar-name">Side Quest Society</span>
+        <span class="topbar-tag">An Adventurers' Guild (We Got Distracted)</span>
+      </div>
+      <span id="earned-chip" class="chip-points" title="Total Earned guild points" aria-label="Total Earned guild points">⭐ 0</span>
+      <a class="gear" href="#/settings" aria-label="Settings">⚙</a>
+    </header>
+    <p id="banner" class="banner" role="status" hidden></p>
+
+    <main id="screen" class="screen" tabindex="-1"></main>
+
+    <nav class="tabbar" aria-label="Main">
+      <a id="tab-board" class="tab" data-route="board" href="#/board"><span class="tab-ico" aria-hidden="true">📌</span><span>Board</span><span id="badge-board" class="tab-badge" hidden>0</span></a>
+      <a id="tab-active" class="tab" data-route="active" href="#/active"><span class="tab-ico" aria-hidden="true">📜</span><span>Active</span><span id="badge-active" class="tab-badge" hidden>0</span></a>
+      <a id="tab-completed" class="tab" data-route="completed" href="#/completed"><span class="tab-ico" aria-hidden="true">✅</span><span>Completed</span></a>
+      <a id="tab-card" class="tab" data-route="card" href="#/card"><span class="tab-ico" aria-hidden="true">🪪</span><span>Card</span></a>
+    </nav>
+  </div>
+
+  <div id="overlay-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

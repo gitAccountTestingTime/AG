@@ -1,0 +1,20 @@
+/* Animations. All of them are disabled by reduced motion (OS setting or in-app setting). */
+
+@keyframes pop-in { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes stamp-slam { 0% { transform: rotate(-6deg) scale(3); opacity: 0; } 60% { transform: rotate(-6deg) scale(0.9); opacity: 1; } 100% { transform: rotate(-6deg) scale(1); opacity: 1; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes toast-in { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 9999px rgba(10, 6, 2, 0.6), 0 0 8px 2px var(--gold); } 50% { box-shadow: 0 0 0 9999px rgba(10, 6, 2, 0.6), 0 0 18px 6px var(--gold); } }
+
+.modal, .celebration, .letter, .reg-form { animation: pop-in 0.25s ease-out; }
+.stamp { animation: stamp-slam 0.5s 0.2s ease-out both; }
+.shake { animation: shake 0.4s; }
+.toast { animation: toast-in 0.2s ease-out; }
+.dialog-hint { animation: bob 0.9s infinite; }
+.spotlight { animation: glow 1.4s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; }

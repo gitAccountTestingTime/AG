@@ -1,0 +1,116 @@
+// All scripted text. Lines: { who, mood, text, highlight?, go?, choices? }.
+// Tokens: {name} {party} {quest} {points} {rank} {list} {guild} are filled in at runtime.
+// Anything marked [PLACEHOLDER] is draft text waiting to be personalized by the Guild Master.
+
+import { GUILD } from './guild.js';
+
+// Opening letter shown before registration. [PLACEHOLDER: personalize]
+export const INVITATION = {
+  seal: 'Break the seal',
+  heading: 'By Order of the Guild',
+  paragraphs: [
+    'Esteemed Adventurer,',
+    `It has come to the attention of the ${GUILD.name} that you are uncommonly well suited to a life of questing.`,
+    'Quests await. Rewards await. Our receptionists await, and they are getting impatient.',
+    'You are hereby invited to register as an official adventurer. Bring snacks.',
+  ],
+  signature: `Signed, the ${GUILD.master}`,
+  button: 'Accept the Invitation',
+};
+
+export const DIALOGUE = {
+  registrationIntro: [
+    { who: 'mira', mood: 'happy', text: `Welcome to the ${GUILD.name}! Please, come in. Mind the pile of paperwork.` },
+    { who: 'paige', mood: 'neutral', text: `We are ${GUILD.tagline.toLowerCase()}. Yes, that is the official motto. No, we cannot change it.` },
+    { who: 'mira', mood: 'happy', text: 'Fill out this registration form and we will get you an adventurer card!' },
+  ],
+  registrationDone: [
+    { who: 'mira', mood: 'surprised', text: '{name} of {party}! What a wonderful name. I mean both of them.' },
+    { who: 'paige', mood: 'smug', text: 'The ink is dry. There is no going back. Welcome to the guild.' },
+    { who: 'mira', mood: 'happy', text: 'Let me show you around. It will only take a moment!' },
+  ],
+
+  // Tutorial. `go` navigates, `highlight` spotlights an element.
+  tutorial: [
+    { who: 'mira', mood: 'happy', text: 'First, the Quest Board! This is where new requests are posted.', go: '#/board' },
+    { who: 'mira', mood: 'wink', text: 'Every note is a quest. Tap one to read the details, and Accept it when you are ready.', highlight: '#screen' },
+    { who: 'paige', mood: 'neutral', text: 'Not every quest is on the board at once. Finish some, and more will turn up. We call this "pacing".', highlight: '#tab-board' },
+    { who: 'mira', mood: 'happy', text: 'Quests you accept move to Active Quests.', go: '#/active', highlight: '#tab-active' },
+    { who: 'mira', mood: 'think', text: 'When a quest is done, press Turn In. Then the Guild Master must verify it in person.' },
+    { who: 'paige', mood: 'smug', text: `The ${GUILD.master} will press and hold the wax seal. It is very official. It is also the only way to get paid.` },
+    { who: 'mira', mood: 'happy', text: 'Finished quests go to the Completed Quests ledger. Some can be repeated for a small bonus!', go: '#/completed', highlight: '#tab-completed' },
+    { who: 'mira', mood: 'happy', text: 'This is your Registration Card!', go: '#/card', highlight: '#screen' },
+    { who: 'mira', mood: 'wink', text: 'It shows your name, your party, your rank, and your guild points. Total Earned decides your rank and which quests unlock.' },
+    { who: 'paige', mood: 'neutral', text: '"Available" points are separate. Those are for spending later, once Dolgrim sorts out his shop. He says soon.' },
+    { who: 'mira', mood: 'surprised', text: 'Oh, and sometimes special requests appear out of nowhere. Keep an eye out!' },
+    { who: 'paige', mood: 'wink', text: 'Your first request is already on the board. Try not to lose it.', go: '#/board' },
+  ],
+
+  installTip: [
+    { who: 'narrator', mood: 'neutral', text: 'Tip: you can add the guild to your home screen! In your browser menu, choose "Add to Home screen" or "Install app".' },
+  ],
+
+  abandonAsk: [
+    { who: 'mira', mood: 'surprised', text: 'Return {quest} to the board? You can pick it up again later.', choices: [{ label: 'Yes, return it', value: 'yes' }, { label: 'Keep it', value: 'no' }] },
+  ],
+  abandonDone: [
+    { who: 'paige', mood: 'neutral', text: 'Noted. The quest has been pinned back on the board.' },
+  ],
+
+  turnInAsk: [
+    { who: 'mira', mood: 'happy', text: 'Ah, you are back! Have you completed {quest}?', choices: [{ label: 'Yes!', value: 'yes' }, { label: 'Not yet...', value: 'no' }] },
+  ],
+  turnInNotYet: [
+    { who: 'paige', mood: 'neutral', text: 'Take your time. The quest is not going anywhere. Unlike most of our adventurers.' },
+  ],
+  turnInVerify: [
+    { who: 'mira', mood: 'think', text: `This requires the ${GUILD.master}'s personal verification.` },
+    { who: 'paige', mood: 'smug', text: `Hand the ${GUILD.master} the device. Press and hold the seal. Do not let go early.` },
+  ],
+  turnInTooEarly: [
+    { who: 'paige', mood: 'neutral', text: 'The quest needs more time before it can be turned in. Please come back in {remaining}.' },
+  ],
+  turnInCancelled: [
+    { who: 'mira', mood: 'neutral', text: 'No worries. Come back when the Guild Master is ready.' },
+  ],
+  questComplete: [
+    { who: 'mira', mood: 'happy', text: 'Quest complete! You earned {points} guild points.' },
+  ],
+  repeatComplete: [
+    { who: 'mira', mood: 'happy', text: 'Another successful run! +{points} guild points.' },
+  ],
+  newQuests: [
+    { who: 'paige', mood: 'neutral', text: 'New requests have been posted: {list}.' },
+  ],
+  rankUp: [
+    { who: 'mira', mood: 'surprised', text: 'Wait... your rank has changed!' },
+    { who: 'paige', mood: 'surprised', text: `Congratulations, {name}. You are now ${'{rank}'} rank. I am only slightly impressed.` },
+    { who: 'mira', mood: 'happy', text: 'We will update your card right away!' },
+  ],
+
+  // Seasonal greetings. [PLACEHOLDER: personalize wording]
+  xmas: [
+    { who: 'mira', mood: 'happy', text: 'Happy Winter Festival, {name}! Isn\'t the guild hall lovely?' },
+    { who: 'paige', mood: 'smug', text: 'I have been forced to wear this hat. I want it on record.' },
+    { who: 'mira', mood: 'wink', text: 'A special festival request has been posted to the board. Check it out!' },
+  ],
+  birthday: [
+    { who: 'mira', mood: 'surprised', text: '{name}! There you are! Everyone, she is here!' },
+    { who: 'paige', mood: 'smug', text: 'The entire guild has been hiding behind the counter for an hour. Happy birthday.' },
+    { who: 'mira', mood: 'happy', text: 'A very special request has just arrived for you. Take a look at the board!' },
+  ],
+};
+
+// Random lines for returning visits. Tokens: {name} {party}.
+export const QUIPS = {
+  welcomeBack: [
+    { who: 'mira', mood: 'happy', text: 'Welcome back, {name}! The board has been very quiet without you.' },
+    { who: 'paige', mood: 'neutral', text: 'Oh, you are back, {name}. Mira has been refreshing the door all day.' },
+    { who: 'mira', mood: 'wink', text: 'Party {party} returns! Quests await!' },
+    { who: 'paige', mood: 'smug', text: 'The Guild has not burned down since you left. Barely.' },
+  ],
+  boardEmpty: [
+    { who: 'paige', mood: 'neutral', text: 'Nothing new on the board. Finish some quests and more will turn up.' },
+    { who: 'mira', mood: 'think', text: 'The board is empty for now. Maybe check your Active Quests?' },
+  ],
+};

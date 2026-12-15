@@ -1,0 +1,161 @@
+// Multi-step interactions: accept, abandon, turn in (with seal verification and celebration), repeat.
+
+import { h, modal, overlayRoot, toast } from './ui.js';
+import { playDialogue } from './dialog.js';
+import { createSeal } from './components/seal.js';
+import { confetti, countUp, shake } from './effects.js';
+import { navigate } from './router.js';
+import { DIALOGUE } from '../data/dialogue.js';
+import { findQuest, repeatInfo, turnInBlock, formatRemaining } from './quests.js';
+
+export function baseVars(store) {
+  const a = store.save.adventurer;
+  return { name: a?.name ?? 'Adventurer', party: a?.party ?? 'the party' };
+}
+
+export function say(store, lines, vars = {}) {
+  return playDialogue(lines, { ...baseVars(store), ...vars }, { settings: store.save.settings });
+}
+
+export async function acceptQuest(store, id) {
+  const quest = findQuest(store.quests, id);
+  const result = store.dispatch({ type: 'accept', id });
+  if (!result.ok) {
+    toast(result.message);
+    return false;
+  }
+  toast(`Quest accepted: ${quest.title}`);
+  navigate('#/active');
+  return true;
+}
+
+export async function abandonQuest(store, id) {
+  const quest = findQuest(store.quests, id);
+  const answer = await say(store, DIALOGUE.abandonAsk, { quest: quest.title });
+  if (answer !== 'yes') return false;
+  const result = store.dispatch({ type: 'abandon', id });
+  if (!result.ok) {
+    toast(result.message);
+    return false;
+  }
+  toast('Returned to the board.');
+  navigate('#/board');
+  return true;
+}
+
+// Resolves true once the seal is held for long enough, false if cancelled.
+function verifySeal(store, title) {
+  return new Promise((resolve) => {
+    const finish = (value) => {
+      backdrop.remove();
+      resolve(value);
+    };
+    const seal = createSeal({
+      label: 'Press and hold to seal',
+      onComplete: () => setTimeout(() => finish(true), 650),
+    });
+    const stage = h('div', { class: 'seal-stage' },
+      h('h2', { text: 'Guild Master Verification' }),
+      h('p', { class: 'seal-quest', text: title }),
+      seal,
+      h('button', { type: 'button', class: 'btn btn-ghost', text: 'Not now', onclick: () => finish(false) }),
+    );
+    const backdrop = h('div', { class: 'modal-backdrop seal-backdrop' }, stage);
+    overlayRoot().append(backdrop);
+    shake(stage, store.save.settings);
+  });
+}
+
+function celebrate(store, { quest, points, repeat, earnedBefore, earnedAfter }) {
+  return new Promise((resolve) => {
+    const settings = store.save.settings;
+    const pointsEl = h('span', { class: 'cele-points-num', text: '0' });
+    const totalEl = h('span', { text: String(earnedBefore) });
+    const rewardText = repeat ? quest.repeat.description : quest.reward.description;
+    const panel = h('div', { class: 'celebration', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Quest complete' },
+      h('div', { class: 'stamp', text: repeat ? 'DONE AGAIN' : 'QUEST COMPLETE' }),
+      h('h2', { class: 'cele-title', text: quest.title }),
+      h('div', { class: 'cele-points' }, '+', pointsEl, ' guild points'),
+      h('p', { class: 'cele-total' }, 'Total Earned: ', totalEl),
+      rewardText ? h('div', { class: 'cele-reward' }, h('strong', { text: 'Reward from the Guild Master' }), h('p', { text: rewardText })) : null,
+      h('button', { type: 'button', class: 'btn btn-primary', text: 'Continue', onclick: () => { backdrop.remove(); resolve(); } }),
+    );
+    const backdrop = h('div', { class: 'modal-backdrop celebration-backdrop' }, panel);
+    overlayRoot().append(backdrop);
+    confetti(settings);
+    countUp(pointsEl, 0, points, 900, settings);
+    countUp(totalEl, earnedBefore, earnedAfter, 900, settings);
+    panel.querySelector('button').focus();
+  });
+}
+
+function showRankUp(store, to) {
+  return modal({
+    title: 'Rank Up!',
+    body: h('div', { class: 'rank-up' },
+      h('div', { class: 'rank-up-emoji', text: to.emoji }),
+      h('p', { text: `${to.name} Rank` }),
+      h('p', { class: 'muted', text: to.title }),
+    ),
+    buttons: [{ label: 'Onward!', value: true, variant: 'primary' }],
+  });
+}
+
+/**
+ * Full turn-in ceremony for a quest (first completion, or a repeat when repeat: true).
+ */
+export async function turnInQuest(store, id, { repeat = false } = {}) {
+  const quest = findQuest(store.quests, id);
+  const entry = store.save.quests[id];
+  const now = store.clock();
+  if (!quest || !entry) return false;
+
+  if (repeat) {
+    const info = repeatInfo(quest, entry, now);
+    if (!info.available) {
+      toast('This quest cannot be repeated right now.');
+      return false;
+    }
+  } else {
+    const block = turnInBlock(quest, entry, now);
+    if (block) {
+      await say(store, DIALOGUE.turnInTooEarly, { quest: quest.title, remaining: formatRemaining(block.remainingMs) });
+      return false;
+    }
+  }
+
+  const answer = await say(store, DIALOGUE.turnInAsk, { quest: quest.title });
+  if (answer !== 'yes') {
+    await say(store, DIALOGUE.turnInNotYet, { quest: quest.title });
+    return false;
+  }
+  await say(store, DIALOGUE.turnInVerify, { quest: quest.title });
+  const verified = await verifySeal(store, quest.title);
+  if (!verified) {
+    await say(store, DIALOGUE.turnInCancelled);
+    return false;
+  }
+
+  const earnedBefore = store.totals.earned;
+  const result = store.dispatch({ type: repeat ? 'repeat' : 'turnIn', id });
+  if (!result.ok) {
+    toast(result.message);
+    return false;
+  }
+  navigate('#/completed');
+  const done = result.events.find((e) => e.type === 'questCompleted');
+  await celebrate(store, { quest, points: done.points, repeat, earnedBefore, earnedAfter: store.totals.earned });
+
+  await say(store, repeat ? DIALOGUE.repeatComplete : DIALOGUE.questComplete, { quest: quest.title, points: done.points });
+
+  const rankUp = result.events.find((e) => e.type === 'rankUp');
+  if (rankUp) {
+    await say(store, DIALOGUE.rankUp, { rank: rankUp.to.name });
+    await showRankUp(store, rankUp.to);
+  }
+  if (done.unlocked.length > 0) {
+    const titles = done.unlocked.map((qid) => findQuest(store.quests, qid).title);
+    await say(store, DIALOGUE.newQuests, { list: titles.join(', ') });
+  }
+  return true;
+}

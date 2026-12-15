@@ -1,0 +1,240 @@
+// End-to-end smoke test using Edge/Chrome headless over the DevTools protocol (no extra packages).
+// Usage: start a static server (python -m http.server 8123), then: node scripts/e2e-smoke.mjs
+// Writes screenshots to scripts/shots/. Exits non-zero on failed checks or console/CSP errors.
+
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const BASE = process.env.BASE_URL ?? 'http://localhost:8123/index.html';
+const PORT = 9333;
+const BROWSER = [
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+].find(existsSync);
+if (!BROWSER) throw new Error('No Edge/Chrome found');
+
+const profile = join(tmpdir(), `sqs-e2e-${Date.now()}`);
+const shots = new URL('./shots/', import.meta.url);
+mkdirSync(shots, { recursive: true });
+
+const proc = spawn(BROWSER, [
+  '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
+  '--window-size=390,844', '--no-first-run', '--disable-gpu', 'about:blank',
+], { stdio: 'ignore' });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failures = 0;
+const check = (name, ok, extra = '') => {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  ${extra}`}`);
+  if (!ok) failures++;
+};
+
+async function connect() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${PORT}/json`);
+      const targets = await res.json();
+      const page = targets.find((t) => t.type === 'page');
+      if (page) return page.webSocketDebuggerUrl;
+    } catch { /* browser still starting */ }
+    await sleep(200);
+  }
+  throw new Error('Could not connect to the browser');
+}
+
+const ws = new WebSocket(await connect());
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let nextId = 1;
+const pending = new Map();
+const problems = [];
+ws.addEventListener('message', (ev) => {
+  const msg = JSON.parse(ev.data);
+  if (msg.id && pending.has(msg.id)) {
+    pending.get(msg.id)(msg);
+    pending.delete(msg.id);
+  } else if (msg.method === 'Runtime.exceptionThrown') {
+    problems.push(`exception: ${msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text}`);
+  } else if (msg.method === 'Runtime.consoleAPICalled' && ['error', 'assert'].includes(msg.params.type)) {
+    problems.push(`console.${msg.params.type}: ${msg.params.args.map((a) => a.value ?? a.description).join(' ')}`);
+  } else if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+    // Synthetic events have no user activation, so Chrome blocks vibrate(); real taps are fine.
+    if (!msg.params.entry.text.includes('navigator.vibrate')) problems.push(`log: ${msg.params.entry.text} ${msg.params.entry.url ?? ''}`);
+  }
+});
+const send = (method, params = {}) => new Promise((resolve) => {
+  const id = nextId++;
+  pending.set(id, resolve);
+  ws.send(JSON.stringify({ id, method, params }));
+});
+const evaluate = async (expression) => {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'evaluate failed');
+  return r.result.result.value;
+};
+const shot = async (name) => {
+  const r = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(new URL(`${name}.png`, shots), Buffer.from(r.result.data, 'base64'));
+};
+const waitFor = async (selector, ms = 5000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (await evaluate(`!!document.querySelector(${JSON.stringify(selector)})`)) return true;
+    await sleep(100);
+  }
+  return false;
+};
+const click = (selector) => evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return false; el.click(); return true; })()`);
+const text = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
+
+// Taps through dialogue until none is open. Picks the first choice unless `choose` matches a label.
+async function finishDialogue(choose) {
+  for (let guard = 0; guard < 80; guard++) {
+    const open = await evaluate(`!!document.querySelector('.dialog-backdrop')`);
+    if (!open) return true;
+    const clicked = await evaluate(`(() => {
+      const choice = [...document.querySelectorAll('.dialog-choices button')];
+      const want = ${JSON.stringify(choose ?? null)};
+      if (choice.length) { (choice.find((b) => want && b.textContent === want) ?? choice[0]).click(); return 'choice'; }
+      document.querySelector('.dialog-box')?.click(); return 'box';
+    })()`);
+    await sleep(clicked === 'choice' ? 150 : 60);
+  }
+  return false;
+}
+
+async function holdSeal(ms = 1800) {
+  await evaluate(`document.querySelector('.seal').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, isPrimary: true }))`);
+  await sleep(ms);
+  await evaluate(`document.querySelector('.seal')?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))`);
+}
+
+try {
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Log.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await send('Page.navigate', { url: `${BASE}?dev=1` });
+
+  // Onboarding
+  check('letter appears', await waitFor('.letter-seal'));
+  await shot('01-letter');
+  await click('.letter-seal');
+  check('letter text revealed', await waitFor('.letter-body button'));
+  await click('.letter-body button');
+  check('registration intro dialogue', await waitFor('.dialog-box'));
+  await evaluate(`(() => { const t = document.querySelector('.dialog-box'); return true; })()`);
+  await finishDialogue();
+  check('registration form appears', await waitFor('.reg-form'));
+  await click('.reg-form button[type=submit]');
+  check('empty name rejected', (await text('.reg-form .error'))?.includes('name'));
+  await evaluate(`(() => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; }; set('reg-name', 'Zoe'); set('reg-party', 'The Duo'); set('reg-motto', 'Snacks first'); })()`);
+  await shot('02-register');
+  await click('.reg-form button[type=submit]');
+  check('registered, tutorial dialogue starts', await waitFor('.dialog-box'));
+  // Speed through the tutorial; check a spotlight appears at some point.
+  let sawSpotlight = false;
+  for (let i = 0; i < 80 && (await evaluate(`!!document.querySelector('.dialog-backdrop')`)); i++) {
+    if (await evaluate(`!!document.querySelector('.spotlight:not([hidden])')`)) sawSpotlight = true;
+    if (i === 6) await shot('03-tutorial');
+    await evaluate(`document.querySelector('.dialog-box')?.click()`);
+    await sleep(70);
+  }
+  check('tutorial highlighted something', sawSpotlight);
+  await finishDialogue();
+  check('board shows intro quest', await waitFor('.note'));
+  check('only one starter quest', (await evaluate(`document.querySelectorAll('.note').length`)) === 1);
+  check('NEW ribbon on unseen quest', await waitFor('.ribbon'));
+  await shot('04-board');
+
+  // Quest flow
+  await click('.note');
+  check('quest detail opens', await waitFor('.parchment'));
+  await shot('05-detail');
+  await click('.detail-actions .btn-primary');
+  check('accept moves to Active', await waitFor('.screen-active .slip'));
+  await shot('06-active');
+  await click('.slip-actions .btn-primary');
+  check('turn-in ask dialogue', await waitFor('.dialog-choices button'));
+  await finishDialogue('Yes!');
+  check('seal verification appears', await waitFor('.seal'));
+  await shot('07-seal');
+  await holdSeal(300);
+  check('releasing early does not complete', !(await evaluate(`!!document.querySelector('.seal.sealed')`)));
+  await holdSeal(1800);
+  check('celebration appears after full hold', await waitFor('.celebration', 4000));
+  await sleep(1200);
+  await shot('08-celebration');
+  check('points shown', (await text('.cele-points-num')) === '3', await text('.cele-points-num'));
+  await click('.celebration .btn-primary');
+  await finishDialogue();
+  check('chip shows 3 points', (await text('#earned-chip')) === '⭐ 3', await text('#earned-chip'));
+  check('completed list has the quest', await waitFor('.screen-completed .slip'));
+  await shot('09-completed');
+
+  await evaluate(`location.hash = '#/board'`);
+  await waitFor('.note');
+  const unlocked = await evaluate(`document.querySelectorAll('.note').length`);
+  check('new quests unlocked on board (staggered, 6 total)', unlocked === 6, String(unlocked));
+  await shot('10-board-unlocked');
+
+  // Card and settings
+  await evaluate(`location.hash = '#/card'`);
+  check('card renders', await waitFor('.card-flip'));
+  await click('.card-flip');
+  await sleep(700);
+  await shot('11-card-back');
+  await evaluate(`location.hash = '#/settings'`);
+  check('settings renders', await waitFor('.screen-settings'));
+  const scroll = await evaluate(`document.querySelector('textarea[readonly]').value`);
+  check('save scroll generated', scroll.startsWith('SQS1:'));
+  await shot('12-settings');
+
+  // Persistence across reload
+  await send('Page.navigate', { url: `${BASE}?dev=1` });
+  await waitFor('#earned-chip');
+  await sleep(600);
+  await finishDialogue();
+  check('progress persisted after reload', (await text('#earned-chip')) === '⭐ 3', await text('#earned-chip'));
+
+  // Seasonal: use the dev panel date override (module state, so set it after load) and check the xmas quest
+  await send('Page.navigate', { url: `${BASE}?dev=1` });
+  await waitFor('#earned-chip');
+  await sleep(400);
+  await click('.dev-btn');
+  await waitFor('.dev-panel');
+  await evaluate(`[...document.querySelectorAll('.dev-panel button')].find((b) => b.textContent === 'Dec 24 2026').click()`);
+  await sleep(300);
+  await click('.modal-actions .btn-primary');
+  await evaluate(`location.hash = '#/board'`);
+  await sleep(300);
+  const titles = await evaluate(`[...document.querySelectorAll('.note-title')].map((n) => n.textContent)`);
+  check('xmas quest appears on Dec 24', titles.some((t) => t.includes('Gingerbread')), titles.join('|'));
+  await shot('13-xmas-board');
+
+  // Retire flow ends back at the letter
+  await evaluate(`location.hash = '#/settings'`);
+  await waitFor('.screen-settings');
+  await evaluate(`[...document.querySelectorAll('.screen-settings button')].find((b) => b.textContent === 'Retire from the Guild').click()`);
+  await waitFor('.modal');
+  await evaluate(`[...document.querySelectorAll('.modal button')].find((b) => b.textContent === 'Retire').click()`);
+  await sleep(200);
+  await evaluate(`[...document.querySelectorAll('.modal button')].find((b) => b.textContent === 'Yes, retire').click()`);
+  check('retire returns to the invitation letter', await waitFor('.letter-seal'));
+
+  check('no console errors or CSP violations', problems.length === 0, problems.join('\n'));
+} catch (error) {
+  failures++;
+  console.error('Script error:', error.message);
+  try { await shot('zz-failure'); } catch { /* ignore */ }
+} finally {
+  ws.close();
+  proc.kill();
+  await sleep(300);
+  try { rmSync(profile, { recursive: true, force: true }); } catch { /* ignore */ }
+}
+
+if (problems.length) console.log('Problems:\n' + problems.join('\n'));
+console.log(failures === 0 ? '\nAll smoke checks passed.' : `\n${failures} check(s) failed.`);
+process.exit(failures === 0 ? 0 : 1);

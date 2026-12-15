@@ -1,0 +1,10 @@
+{
+  "name": "side-quest-society",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Side Quest Society - an Adventurers' Guild (We Got Distracted). Static site, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
