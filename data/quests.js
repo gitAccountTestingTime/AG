@@ -202,7 +202,7 @@ export const QUESTS = [
   {
     id: 'side-05', path: 'side', category: 'Relax', difficulty: 'D', placeholder: true,
     title: 'A Moment of Closeness',
-    description: 'Make time for closeness with the party, phones away.',
+    description: 'Make time for closeness with the party, phones and distractions removed.',
     reward: reward(6),
     prereqs: { points: 15 }, // Iron rank
   },
