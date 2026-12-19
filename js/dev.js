@@ -4,6 +4,8 @@
 import { h, modal, toast } from './ui.js';
 import { QUESTS } from '../data/quests.js';
 import { validateQuests } from './quests.js';
+import { SHOP } from '../data/shop.js';
+import { validateShop } from './shop.js';
 import { addLedger } from './ledger.js';
 import { setOverride, getOverride } from './clock.js';
 
@@ -72,6 +74,7 @@ export function initDev(app, { rerender }) {
         text: 'Validate quests',
         onclick: () => {
           const { errors, warnings } = validateQuests(QUESTS);
+          errors.push(...validateShop(SHOP).map((e) => `shop: ${e}`));
           report.textContent = `Errors (${errors.length}):\n${errors.join('\n') || '  none'}\n\nPlaceholders (${warnings.length}):\n${warnings.join('\n')}`;
         },
       }),

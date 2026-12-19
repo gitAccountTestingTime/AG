@@ -76,7 +76,7 @@ test('point-gated quests unlock when the threshold is crossed', () => {
   const r = run(s, [[{ type: 'accept', id: 'trek-01' }], [{ type: 'turnIn', id: 'trek-01' }]]);
   const ev = r.events.find((e) => e.type === 'questCompleted');
   assert.ok(ev.unlocked.includes('side-04'), 'Iron-gated quest unlocks at 15+ points');
-  assert.ok(ev.unlocked.includes('side-05'));
+  assert.ok(!ev.unlocked.includes('side-05'), 'Bronze-gated quest stays locked at 16 points');
 });
 
 test('enforced duration blocks early turn in', () => {

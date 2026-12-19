@@ -146,6 +146,7 @@ export function validateQuests(quests) {
     if (q.repeat && (typeof q.repeat.points !== 'number' || q.repeat.points < 0)) errors.push(`${label}: repeat.points must be a non-negative number`);
     if (q.duration && !(q.duration.days > 0)) errors.push(`${label}: duration.days must be positive`);
     if (q.placeholder) warnings.push(`${label}: placeholder content needs real text`);
+    if (q.reward?.description?.includes('[PLACEHOLDER]')) warnings.push(`${label}: reward description is still a placeholder`);
   }
 
   const byId = new Map(quests.map((q) => [q.id, q]));

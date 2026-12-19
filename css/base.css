@@ -109,7 +109,7 @@ body.onboarding .app { visibility: hidden; }
   height: calc(var(--tab-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: linear-gradient(180deg, #4a3322, #2e2016);
   border-top: 3px solid var(--gold-dark);
 }

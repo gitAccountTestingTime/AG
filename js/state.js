@@ -4,6 +4,7 @@
 import { addLedger, totals } from './ledger.js';
 import { getRank } from './ranks.js';
 import { findQuest, isVisibleOnBoard, getContext, newlyUnlocked, repeatInfo, turnInBlock } from './quests.js';
+import { rollPrize, isPityRarity, itemInfo, drawInfo, creditFor, trackerBalances, useError } from './shop.js';
 
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'sqs.save';
@@ -20,6 +21,8 @@ export function createNewSave(now = new Date()) {
     quests: {},
     ledger: [],
     purchases: [],
+    uses: [],
+    shop: { drySpell: 0, totalDraws: 0 },
     settings: { ...DEFAULT_SETTINGS },
   };
 }
@@ -49,6 +52,19 @@ export function validateSave(obj) {
     if (!entry || !['earn', 'spend'].includes(entry.type)) return bad('Ledger entry has an invalid type');
     if (!Number.isFinite(entry.amount) || entry.amount < 0) return bad('Ledger entry has an invalid amount');
   }
+  if (obj.purchases != null) {
+    if (!Array.isArray(obj.purchases)) return bad('Purchases are invalid');
+    for (const p of obj.purchases) {
+      if (!p || typeof p.itemId !== 'string' || !['purchased', 'redeemed', 'banked'].includes(p.status)) return bad('A purchase is invalid');
+      if (p.credit != null && (typeof p.credit.tracker !== 'string' || !(p.credit.amount > 0))) return bad('A purchase credit is invalid');
+    }
+  }
+  if (obj.uses != null) {
+    if (!Array.isArray(obj.uses)) return bad('Tracker uses are invalid');
+    for (const u of obj.uses) {
+      if (!u || typeof u.tracker !== 'string' || !(u.amount > 0)) return bad('A tracker use is invalid');
+    }
+  }
   return { ok: true, error: null };
 }
 
@@ -58,6 +74,8 @@ export function migrate(save) {
   next.flags = { introCompleted: false, seenQuestIds: [], seasonalSeen: {}, installTipSeen: false, ...(next.flags ?? {}) };
   next.settings = { ...DEFAULT_SETTINGS, ...(next.settings ?? {}) };
   next.purchases = Array.isArray(next.purchases) ? next.purchases : [];
+  next.uses = Array.isArray(next.uses) ? next.uses : [];
+  next.shop = { drySpell: 0, totalDraws: 0, ...(next.shop ?? {}) };
   next.version = SAVE_VERSION;
   return next;
 }
@@ -66,16 +84,28 @@ function fail(error, message, extra = {}) {
   return { ok: false, error, message, ...extra };
 }
 
+// A Vault entry (or, when it has a credit, an amount banked on a tracker). Title and description are
+// copied so old purchases survive later edits to shop data.
+function makePurchase(save, fields, credit = null) {
+  return {
+    id: `P${save.purchases.length + 1}`,
+    status: credit ? 'banked' : 'purchased',
+    redeemedAt: null,
+    ...(credit ? { credit } : {}),
+    ...fields,
+  };
+}
+
 function cleanName(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /**
  * Applies one action to a save. Returns { ok, save, events } or { ok: false, error, message }.
- * deps: { quests, ranks, now: Date }
+ * deps: { quests, ranks, now: Date, shop?: { items, prizes, rarities, pityRarity, rules }, rng?: () => number }
  */
 export function reduce(save, action, deps) {
-  const { quests, ranks, now } = deps;
+  const { quests, ranks, now, shop, rng = Math.random } = deps;
   const next = structuredClone(save);
   const events = [];
   const at = now.toISOString();
@@ -149,6 +179,74 @@ export function reduce(save, action, deps) {
       break;
     }
 
+    case 'buy': {
+      const item = shop?.items.find((i) => i.id === action.id);
+      if (!item) return fail('unknown-item', 'That item is not for sale.');
+      const info = itemInfo(item, save, totals(save).available);
+      if (info.soldOut) return fail('sold-out', 'Dolgrim is all out of that one.');
+      if (!info.affordable) return fail('insufficient', 'Not enough Available points.');
+      const purchase = makePurchase(next, { itemId: item.id, source: 'shop', title: item.title, description: item.description, cost: item.cost, at }, creditFor(shop, item));
+      next.purchases.push(purchase);
+      addLedger(next, { type: 'spend', amount: item.cost, source: `shop:${item.id}`, at });
+      events.push({ type: 'purchase', purchase });
+      break;
+    }
+
+    case 'draw': {
+      if (!shop) return fail('unknown-item', 'The bag is not available.');
+      const info = drawInfo(save, shop.rules, now, totals(save).available);
+      if (info.reason === 'limit') return fail('draw-limit', 'Dolgrim says that is enough pulls for one day.');
+      if (info.reason === 'insufficient') return fail('insufficient', 'Not enough Available points.');
+      const state = next.shop ?? { drySpell: 0, totalDraws: 0 };
+      const guaranteed = state.drySpell >= shop.rules.pityAfter;
+      const prize = rollPrize(shop, rng, { guaranteed });
+      const rarity = shop.rarities.find((r) => r.id === prize.rarity);
+      const purchase = makePurchase(next, {
+        itemId: prize.id, source: 'draw', rarity: prize.rarity, title: prize.title, description: prize.description, cost: shop.rules.drawCost, at,
+      }, creditFor(shop, prize));
+      next.purchases.push(purchase);
+      state.drySpell = isPityRarity(shop, prize.rarity) ? 0 : state.drySpell + 1;
+      state.totalDraws += 1;
+      next.shop = state;
+      addLedger(next, { type: 'spend', amount: shop.rules.drawCost, source: `draw:${prize.id}`, at });
+      events.push({ type: 'draw', purchase, rarity, pity: guaranteed });
+      break;
+    }
+
+    case 'redeem': {
+      const purchase = next.purchases.find((p) => p.id === action.id);
+      if (!purchase) return fail('unknown-purchase', 'That item is not in the Vault.');
+      if (purchase.status === 'redeemed') return fail('already-redeemed', 'That item has already been redeemed.');
+      if (purchase.status === 'banked') return fail('not-redeemable', 'That reward is on the Tracker. Use it from there.');
+      purchase.status = 'redeemed';
+      purchase.redeemedAt = at;
+      events.push({ type: 'redeemed', purchase });
+      break;
+    }
+
+    // Honor system: takes an amount off a tracker balance with no Guild Master seal.
+    case 'useCredit': {
+      const tracker = shop?.trackers?.find((t) => t.id === action.tracker);
+      if (!tracker) return fail('unknown-tracker', 'That tracker does not exist.');
+      const balance = trackerBalances(save, shop.trackers)[tracker.id].balance;
+      const problem = useError(tracker, action.amount, balance);
+      if (problem) return fail('invalid-amount', problem);
+      next.uses = next.uses ?? [];
+      const use = { id: `U${now.getTime()}-${next.uses.length}`, tracker: tracker.id, amount: action.amount, at };
+      next.uses.push(use);
+      events.push({ type: 'creditUsed', use });
+      break;
+    }
+
+    case 'undoUse': {
+      next.uses = next.uses ?? [];
+      const index = next.uses.findIndex((u) => u.id === action.id);
+      if (index === -1) return fail('unknown-use', 'That entry was not found.');
+      const [use] = next.uses.splice(index, 1);
+      events.push({ type: 'useUndone', use });
+      break;
+    }
+
     case 'markSeen': {
       const seen = new Set(next.flags.seenQuestIds);
       for (const id of action.ids) seen.add(id);
@@ -183,13 +281,15 @@ export function reduce(save, action, deps) {
 
 /**
  * Holds the current save and persists it. Storage is injected so tests can use a fake.
- * deps: { storage, quests, ranks, now: () => Date, key }
+ * deps: { storage, quests, ranks, shop, rng, now: () => Date, key }
  */
 export class Store {
-  constructor({ storage = null, quests, ranks, now = () => new Date(), key = SAVE_KEY }) {
+  constructor({ storage = null, quests, ranks, shop = null, rng = Math.random, now = () => new Date(), key = SAVE_KEY }) {
     this.storage = storage;
     this.quests = quests;
     this.ranks = ranks;
+    this.shop = shop;
+    this.rng = rng;
     this.clock = now;
     this.key = key;
     this.save = createNewSave(now());
@@ -244,7 +344,7 @@ export class Store {
   }
 
   dispatch(action) {
-    const result = reduce(this.save, action, { quests: this.quests, ranks: this.ranks, now: this.clock() });
+    const result = reduce(this.save, action, { quests: this.quests, ranks: this.ranks, shop: this.shop, rng: this.rng, now: this.clock() });
     if (result.ok) {
       this.save = result.save;
       this.persist();

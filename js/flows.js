@@ -44,8 +44,8 @@ export async function abandonQuest(store, id) {
 }
 
 // Resolves true once the seal is held for long enough and the device has been handed back,
-// false if cancelled.
-function verifySeal(store, title) {
+// false if cancelled. `doneText` is shown on the hand-back screen.
+export function verifySeal(store, title, { doneText = 'The Guild Master has sealed the quest. Please hand the device back to the adventurer.' } = {}) {
   return new Promise((resolve) => {
     const finish = (value) => {
       backdrop.remove();
@@ -58,7 +58,7 @@ function verifySeal(store, title) {
         h('div', { class: 'seal-done', 'aria-hidden': 'true', text: '✅' }),
         h('h2', { text: 'Verified!' }),
         h('p', { class: 'seal-quest', text: title }),
-        h('p', { text: 'The Guild Master has sealed the quest. Please hand the device back to the adventurer.' }),
+        h('p', { text: doneText }),
         button,
       );
       button.focus();

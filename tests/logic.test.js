@@ -18,9 +18,11 @@ test('real quest data has no validation errors', () => {
   assert.deepEqual(errors, []);
 });
 
-test('quest data: all points total near 296 and top rank is reachable', () => {
+test('quest data: top rank is reachable but needs near-completion of one-time quests', () => {
   const total = QUESTS.reduce((sum, q) => sum + q.reward.points, 0);
-  assert.ok(total >= RANKS.at(-1).min, `total ${total} should reach top rank ${RANKS.at(-1).min}`);
+  const top = RANKS.at(-1).min;
+  assert.ok(total >= top, `total ${total} should reach top rank ${top}`);
+  assert.ok(total - top <= 15, `total ${total} is too far above top rank ${top}; raise thresholds`);
 });
 
 test('validateQuests catches duplicates, cycles, unknown prereqs and bad paths', () => {
@@ -48,8 +50,8 @@ test('ranks: boundaries', () => {
   assert.equal(getRank(0, RANKS).id, 'copper');
   assert.equal(getRank(14, RANKS).id, 'copper');
   assert.equal(getRank(15, RANKS).id, 'iron');
-  assert.equal(getRank(289, RANKS).id, 'mithril');
-  assert.equal(getRank(290, RANKS).id, 'adamantite');
+  assert.equal(getRank(284, RANKS).id, 'mithril');
+  assert.equal(getRank(285, RANKS).id, 'adamantite');
   assert.equal(getRank(9999, RANKS).id, 'adamantite');
   assert.equal(getNextRank(9999, RANKS), null);
   assert.equal(getNextRank(0, RANKS).id, 'iron');

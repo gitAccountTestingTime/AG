@@ -307,8 +307,8 @@ Notes:
 | Bronze | Journeyman | 40 |
 | Silver | Veteran | 80 |
 | Gold | Elite | 140 |
-| Mithril | Legend | 210 |
-| Adamantite | Hero of the Realm | 290 |
+| Mithril | Legend | 205 |
+| Adamantite | Hero of the Realm | 285 |
 
 Thresholds are placeholders; they will be tuned against the final quest list so that the user ranks up at a satisfying pace (roughly every 4-6 quests early, further apart later). Ranks are purely points-based and independent of quest difficulty rank letters.
 

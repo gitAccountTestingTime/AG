@@ -2,6 +2,7 @@ import { Store, isRegistered } from './state.js';
 import { QUESTS } from '../data/quests.js';
 import { RANKS } from '../data/ranks.js';
 import { DIALOGUE, QUIPS } from '../data/dialogue.js';
+import { SHOP } from '../data/shop.js';
 import { now } from './clock.js';
 import { startRouter, currentRoute, navigate } from './router.js';
 import { h, clear, toast, overlayRoot } from './ui.js';
@@ -13,6 +14,7 @@ import { renderBoard } from './screens/board.js';
 import { renderActive } from './screens/active.js';
 import { renderCompleted } from './screens/completed.js';
 import { renderCard } from './screens/card.js';
+import { renderShop } from './screens/shop.js';
 import { renderQuestDetail } from './screens/questDetail.js';
 import { renderSettings, importPanel } from './screens/settings.js';
 import { runOnboarding, playTutorial } from './screens/onboarding.js';
@@ -30,7 +32,7 @@ function safeStorage() {
   }
 }
 
-const store = new Store({ storage: safeStorage(), quests: QUESTS, ranks: RANKS, now });
+const store = new Store({ storage: safeStorage(), quests: QUESTS, ranks: RANKS, shop: SHOP, now });
 const screen = document.getElementById('screen');
 const banner = document.getElementById('banner');
 
@@ -66,6 +68,7 @@ function updateChrome() {
     const unseen = getBoardQuests(QUESTS, store.save, store.clock()).filter((q) => !seen.has(q.id)).length;
     setBadge('board', unseen);
     setBadge('active', getActiveQuests(QUESTS, store.save).length);
+    setBadge('shop', store.save.purchases.filter((p) => p.status === 'purchased').length);
   }
   const problem = !store.storageOk
     ? 'Progress cannot be saved in this browser. Open Settings and keep a Save Scroll.'
@@ -94,6 +97,7 @@ function render({ scrollTop = false } = {}) {
       case 'active': node = renderActive(app); break;
       case 'completed': node = renderCompleted(app); break;
       case 'card': node = renderCard(app); break;
+      case 'shop': node = renderShop(app); break;
       case 'settings': node = renderSettings(app); break;
       case 'quest': node = renderQuestDetail(app, route.param); break;
       default: node = renderBoard(app);
@@ -144,6 +148,14 @@ async function greet() {
   if (away) await say(store, [pick(QUIPS.welcomeBack)]);
 }
 
+async function maybeShopIntro() {
+  const flags = store.save.flags;
+  if (currentRoute().name !== 'shop' || !isRegistered(store.save) || !flags.introCompleted || flags.shopIntroSeen) return;
+  if (overlayRoot().firstElementChild) return;
+  store.dispatch({ type: 'setFlag', key: 'shopIntroSeen', value: true });
+  await say(store, DIALOGUE.shopIntro);
+}
+
 async function boot() {
   const status = store.load();
   applyMotionSetting();
@@ -152,7 +164,10 @@ async function boot() {
     if (events.length > 0) render();
     else updateChrome();
   });
-  startRouter(() => render({ scrollTop: true }));
+  startRouter(() => {
+    render({ scrollTop: true });
+    maybeShopIntro();
+  });
 
   if (new URLSearchParams(window.location.search).get('dev') === '1') {
     const { initDev } = await import('./dev.js');

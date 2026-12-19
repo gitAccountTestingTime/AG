@@ -4,14 +4,14 @@
 
 import { GUILD } from './guild.js';
 
-// Opening letter shown before registration. [PLACEHOLDER: personalize]
+// Opening letter shown before registration.
 export const INVITATION = {
   seal: 'Break the seal',
   heading: 'By Order of the Guild',
   paragraphs: [
     'Esteemed Adventurer,',
-    `It has come to the attention of the ${GUILD.name} that you are uncommonly well suited to a life of questing.`,
-    'Quests await. Rewards await. Our receptionists await, and they are getting impatient.',
+    `It has come to the attention of the ${GUILD.name} that you may be uncommonly well suited to a life of questing at our Guild.`,
+    'Quests, rewards, and glory await! Though admittedly mostly just the quests and rewards.',
     'You are hereby invited to register as an official adventurer. Bring snacks.',
   ],
   signature: `Signed, the ${GUILD.master}`,
@@ -43,7 +43,8 @@ export const DIALOGUE = {
     { who: 'mira', mood: 'happy', text: 'Finished quests go to the Completed Quests ledger. Some can be repeated for a small bonus!', go: '#/completed', highlight: '#tab-completed' },
     { who: 'mira', mood: 'happy', text: 'This is your Registration Card!', go: '#/card', highlight: '#screen' },
     { who: 'mira', mood: 'wink', text: 'It shows your name, your party, your rank, and your guild points. Total Earned decides your rank and which quests unlock.' },
-    { who: 'paige', mood: 'neutral', text: '"Available" points are separate. Those are for spending later, once Dolgrim sorts out his shop. He says soon.' },
+    { who: 'paige', mood: 'neutral', text: '"Available" points are separate. Those are for spending at Dolgrim\'s shop. Do not ask what is in his bag. He will not tell you.' },
+    { who: 'mira', mood: 'happy', text: 'That is the Shop! Dolgrim sells set rewards, and he keeps a Grab Bag of surprises.', go: '#/shop', highlight: '#tab-shop' },
     { who: 'mira', mood: 'surprised', text: 'Oh, and sometimes special requests appear out of nowhere. Keep an eye out!' },
     { who: 'paige', mood: 'wink', text: 'Your first request is already on the board. Try not to lose it.', go: '#/board' },
   ],
@@ -90,16 +91,35 @@ export const DIALOGUE = {
     { who: 'mira', mood: 'happy', text: 'We will update your card right away!' },
   ],
 
-  // Seasonal greetings. [PLACEHOLDER: personalize wording]
+  // Dolgrim's shop. The intro plays on the first visit only.
+  shopIntro: [
+    { who: 'dolgrim', mood: 'neutral', text: "Hm. A customer. Don't touch anything." },
+    { who: 'dolgrim', mood: 'smug', text: `Name's Dolgrim, quartermaster of the ${GUILD.name}. I sell what the ${GUILD.master} lets me sell.` },
+    { who: 'dolgrim', mood: 'neutral', text: 'Spend your Available points on the wares: small, medium, large. What you see is what you get.' },
+    { who: 'dolgrim', mood: 'wink', text: "Or try the Grab Bag. A pull costs less than it ought to, and the prizes are better on average. Not that I'd know. I never look." },
+    { who: 'dolgrim', mood: 'think', text: 'Art supplies, snacks, massage time and the like go on your Tracker. Take from it whenever you use them. I trust you. Mostly.' },
+    { who: 'dolgrim', mood: 'neutral', text: `Anything bigger goes in your Vault. When you are ready to cash one in, the ${GUILD.master} has to seal it. Rules are rules.` },
+  ],
+  redeemVerify: [
+    { who: 'dolgrim', mood: 'neutral', text: `Cashing it in, are we? Hand the ${GUILD.master} the device. Press and hold the seal.` },
+  ],
+  redeemCancelled: [
+    { who: 'dolgrim', mood: 'neutral', text: 'Fine. It will keep. It is not going anywhere.' },
+  ],
+  redeemDone: [
+    { who: 'dolgrim', mood: 'happy', text: 'Sealed and settled. Enjoy it.' },
+  ],
+
+  // Seasonal greetings. 
   xmas: [
     { who: 'mira', mood: 'happy', text: 'Happy Winter Festival, {name}! Isn\'t the guild hall lovely?' },
     { who: 'paige', mood: 'smug', text: 'I have been forced to wear this hat. I want it on record.' },
-    { who: 'mira', mood: 'wink', text: 'A special festival request has been posted to the board. Check it out!' },
+    { who: 'mira', mood: 'wink', text: 'A special festival request has been posted to the board as part of the Winter Festival, be sure to check it out!' },
   ],
   birthday: [
-    { who: 'mira', mood: 'surprised', text: '{name}! There you are! Everyone, she is here!' },
+    { who: 'mira', mood: 'surprised', text: '{name}! There you are! Everyone, she\'s here!' },
     { who: 'paige', mood: 'smug', text: 'The entire guild has been hiding behind the counter for an hour. Happy birthday.' },
-    { who: 'mira', mood: 'happy', text: 'A very special request has just arrived for you. Take a look at the board!' },
+    { who: 'mira', mood: 'happy', text: 'Happy Birthday, {name}! A very special request has just arrived for you. Take a look at the board, and have a wonderful day!' },
   ],
 };
 
@@ -114,5 +134,38 @@ export const QUIPS = {
   boardEmpty: [
     { who: 'paige', mood: 'neutral', text: 'Nothing new on the board. Finish some quests and more will turn up.' },
     { who: 'mira', mood: 'think', text: 'The board is empty for now. Maybe check your Active Quests?' },
+  ],
+  shopVisit: [
+    { who: 'dolgrim', mood: 'neutral', text: 'Browse all you like. Looking is free. Touching costs extra.' },
+    { who: 'dolgrim', mood: 'smug', text: 'Back again, {name}? Good. The shelves were getting lonely.' },
+    { who: 'dolgrim', mood: 'think', text: "Coin in your pocket and a gleam in your eye. I know that look." },
+    { who: 'dolgrim', mood: 'wink', text: "The bag's been rattling all morning. I think it likes you." },
+  ],
+  shopBought: [
+    { who: 'dolgrim', mood: 'happy', text: 'Pleasure doing business. It is all yours.' },
+    { who: 'dolgrim', mood: 'smug', text: 'A fine choice. I would have haggled, but you did not let me.' },
+    { who: 'dolgrim', mood: 'neutral', text: 'Sold. Do not lose the receipt. It is not a real receipt.' },
+  ],
+  // What Dolgrim says about a prize, keyed by rarity.
+  drawReaction: {
+    common: [
+      { who: 'dolgrim', mood: 'neutral', text: 'Hm. It was at the top of the bag. Not my fault.' },
+      { who: 'dolgrim', mood: 'flustered', text: 'A small one. The bag is warming up.' },
+    ],
+    uncommon: [
+      { who: 'dolgrim', mood: 'happy', text: 'Not bad. Not bad at all.' },
+      { who: 'dolgrim', mood: 'smug', text: 'A decent pull. I have seen worse. Frequently.' },
+    ],
+    rare: [
+      { who: 'dolgrim', mood: 'surprised', text: 'Well, I will be a gnome\'s uncle! That is a good one!' },
+      { who: 'dolgrim', mood: 'happy', text: 'A rare one! I did not touch the bag. I swear.' },
+    ],
+    legendary: [
+      { who: 'dolgrim', mood: 'surprised', text: 'By my beard! A LEGENDARY! Somebody stamp something!' },
+      { who: 'dolgrim', mood: 'happy', text: 'Forty years in this trade and I have seen that twice. Congratulations, {name}.' },
+    ],
+  },
+  drawLimit: [
+    { who: 'dolgrim', mood: 'neutral', text: 'That is enough pulls for one day. The bag needs its rest. So do I.' },
   ],
 };

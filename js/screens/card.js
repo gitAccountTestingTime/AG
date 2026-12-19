@@ -29,7 +29,7 @@ export function renderCard(app) {
       h('dt', { text: 'Registered' }), h('dd', { text: formatDate(a.registeredAt) }),
       h('dt', { text: 'Quests completed' }), h('dd', { text: String(completed) }),
       h('dt', { text: 'Total Earned' }), h('dd', { text: String(t.earned) }),
-      h('dt', { text: 'Available' }), h('dd', { text: `${t.available} (shop coming soon)` }),
+      h('dt', { text: 'Available' }), h('dd', { text: String(t.available) }),
     ),
     h('div', { class: 'card-tap', text: 'tap to flip' }),
   );

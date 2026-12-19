@@ -1,6 +1,7 @@
 import { createNewSave, reduce } from '../js/state.js';
 import { QUESTS } from '../data/quests.js';
 import { RANKS } from '../data/ranks.js';
+import { SHOP } from '../data/shop.js';
 
 export const NOW = new Date(2026, 11, 20, 12, 0, 0); // 20 Dec 2026, local
 
@@ -8,8 +9,8 @@ export function at(y, m, d, hh = 12, mm = 0) {
   return new Date(y, m - 1, d, hh, mm, 0, 0);
 }
 
-export function deps(now = NOW, quests = QUESTS) {
-  return { quests, ranks: RANKS, now };
+export function deps(now = NOW, quests = QUESTS, extra = {}) {
+  return { quests, ranks: RANKS, shop: SHOP, now, ...extra };
 }
 
 export function registered(now = NOW) {
@@ -18,11 +19,11 @@ export function registered(now = NOW) {
 }
 
 // Runs actions in order, each at its own time. Throws if one fails unexpectedly.
-export function run(save, steps, quests = QUESTS) {
+export function run(save, steps, quests = QUESTS, extra = {}) {
   let current = save;
   const events = [];
   for (const [action, when = NOW] of steps) {
-    const r = reduce(current, action, deps(when, quests));
+    const r = reduce(current, action, deps(when, quests, extra));
     if (!r.ok) throw new Error(`${JSON.stringify(action)} failed: ${r.error}`);
     current = r.save;
     events.push(...r.events);
