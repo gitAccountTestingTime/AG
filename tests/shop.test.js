@@ -5,7 +5,8 @@ import { QUESTS } from '../data/quests.js';
 import { reduce, validateSave, migrate, createNewSave } from '../js/state.js';
 import { totals } from '../js/ledger.js';
 import { rollPrize, validateShop, drawInfo, itemInfo, weightedPick, trackerBalances, formatAmount } from '../js/shop.js';
-import { registered, deps, run, NOW, at } from './helpers.js';
+import { registered, deps, run, complete, NOW, at } from './helpers.js';
+import { validateQuests } from '../js/quests.js';
 
 // Gives a save some spendable points through the ledger.
 function funded(points, base = registered()) {
@@ -205,4 +206,39 @@ test('shop state survives validation and migration of older saves', () => {
   assert.deepEqual(migrate(old).uses, []);
   assert.equal(validateSave({ ...bought, purchases: [{ itemId: 1, status: 'purchased' }] }).ok, false);
   assert.equal(validateSave({ ...bought, purchases: [{ itemId: 'x', status: 'weird' }] }).ok, false);
+});
+
+test('quest rewards: a credited reward lands on its tracker when the quest is turned in', () => {
+  const save = complete(registered(), 'intro-01');
+  assert.equal(save.purchases.length, 1);
+  assert.equal(save.purchases[0].status, 'banked');
+  assert.equal(save.purchases[0].source, 'quest');
+  assert.equal(save.purchases[0].cost, 0);
+  assert.deepEqual(save.purchases[0].credit, { tracker: 'treat', amount: 1 });
+  assert.equal(trackerBalances(save, TRACKERS).treat.balance, 1);
+  assert.equal(totals(save).available, totals(save).earned);
+  assert.equal(validateSave(save).ok, true);
+});
+
+test('quest rewards: a vault reward waits in the Vault, and a plain reward adds nothing', () => {
+  const base = QUESTS.find((q) => q.id === 'intro-01');
+  const vaulted = [{ ...base, reward: { points: 3, description: 'A big surprise.', vault: true } }];
+  const save = complete(registered(), 'intro-01', NOW, vaulted);
+  assert.equal(save.purchases[0].status, 'purchased');
+  assert.equal(save.purchases[0].title, 'A big surprise.');
+  const plain = [{ ...base, reward: { points: 3, description: 'Just a thank you.' } }];
+  assert.equal(complete(registered(), 'intro-01', NOW, plain).purchases.length, 0);
+});
+
+test('quest rewards: a credit for an unknown tracker adds nothing', () => {
+  const base = QUESTS.find((q) => q.id === 'intro-01');
+  const odd = [{ ...base, reward: { points: 3, description: 'Odd.', credit: { tracker: 'nope', amount: 1 } } }];
+  assert.equal(complete(registered(), 'intro-01', NOW, odd).purchases.length, 0);
+});
+
+test('quest rewards: quest data credits valid trackers', () => {
+  assert.ok(QUESTS.some((q) => q.reward.credit) && QUESTS.some((q) => q.reward.vault));
+  assert.deepEqual(validateQuests(QUESTS, TRACKERS).errors, []);
+  const bad = [{ ...QUESTS[0], reward: { points: 3, description: 'x', credit: { tracker: 'nope', amount: 1 } } }];
+  assert.ok(validateQuests(bad, TRACKERS).errors.length > 0);
 });

@@ -15,6 +15,7 @@ import { renderActive } from './screens/active.js';
 import { renderCompleted } from './screens/completed.js';
 import { renderCard } from './screens/card.js';
 import { renderShop } from './screens/shop.js';
+import { renderRewards } from './screens/rewards.js';
 import { renderQuestDetail } from './screens/questDetail.js';
 import { renderSettings, importPanel } from './screens/settings.js';
 import { runOnboarding, playTutorial } from './screens/onboarding.js';
@@ -68,7 +69,7 @@ function updateChrome() {
     const unseen = getBoardQuests(QUESTS, store.save, store.clock()).filter((q) => !seen.has(q.id)).length;
     setBadge('board', unseen);
     setBadge('active', getActiveQuests(QUESTS, store.save).length);
-    setBadge('shop', store.save.purchases.filter((p) => p.status === 'purchased').length);
+    setBadge('rewards', store.save.purchases.filter((p) => p.status === 'purchased').length);
   }
   const problem = !store.storageOk
     ? 'Progress cannot be saved in this browser. Open Settings and keep a Save Scroll.'
@@ -98,6 +99,7 @@ function render({ scrollTop = false } = {}) {
       case 'completed': node = renderCompleted(app); break;
       case 'card': node = renderCard(app); break;
       case 'shop': node = renderShop(app); break;
+      case 'rewards': node = renderRewards(app); break;
       case 'settings': node = renderSettings(app); break;
       case 'quest': node = renderQuestDetail(app, route.param); break;
       default: node = renderBoard(app);

@@ -1,4 +1,4 @@
-// Hash router: #/board, #/active, #/completed, #/card, #/shop, #/settings, #/quest/<id>
+// Hash router: #/board, #/active, #/completed, #/card, #/shop, #/rewards, #/settings, #/quest/<id>
 
 export function parseHash(hash = window.location.hash) {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);

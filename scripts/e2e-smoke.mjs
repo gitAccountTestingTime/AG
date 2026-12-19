@@ -219,8 +219,9 @@ try {
   await finishDialogue();
   check('purchase spent points', (await text('.shop-balance strong'))?.includes('95'), await text('.shop-balance strong'));
   check('earned unchanged by spending', (await text('#earned-chip')) === '⭐ 103', await text('#earned-chip'));
-  check('tracked purchase does not count toward the Vault badge', (await evaluate(`document.getElementById('badge-shop').hidden`)) === true);
-  await evaluate(`[...document.querySelectorAll('.screen-shop .chip')].find((c) => c.textContent.includes('Tracker')).click()`);
+  check('tracked purchase does not count toward the Vault badge', (await evaluate(`document.getElementById('badge-rewards').hidden`)) === true);
+  await evaluate(`location.hash = '#/rewards'`);
+  check('rewards tab opens on the tracker', await waitFor('.screen-rewards'));
   check('tracker shows the art balance', await waitFor('.tracker-card'));
   check('art balance is $5', (await text('.tracker-balance'))?.includes('$5'), await text('.tracker-balance'));
   await shot('18-tracker');
@@ -231,12 +232,15 @@ try {
   check('balance drops by the amount used', await waitFor('.tracker-balance'));
   check('art balance is $2.50', (await text('.tracker-balance'))?.includes('$2.50'), await text('.tracker-balance'));
   check('activity log lists an undo', (await evaluate(`document.querySelectorAll('.tracker-log .btn').length`)) === 1);
+  check('the first quest credited the treat tracker', (await evaluate(`[...document.querySelectorAll('.tracker-card')].some((c) => c.textContent.includes('Desserts') && c.textContent.includes('1 left'))`)));
+  await evaluate(`location.hash = '#/shop'`);
+  await waitFor('.ware');
   await evaluate(`[...document.querySelectorAll('.screen-shop .chip')].find((c) => c.textContent.includes('Wares')).click()`);
   await evaluate(`[...document.querySelectorAll('.ware')].find((w) => w.textContent.includes('A Nice Dinner Out')).querySelector('.btn').click()`);
   await click('.modal-actions .btn-primary');
   await finishDialogue();
   check('vault purchase spent points', (await text('.shop-balance strong'))?.includes('45'), await text('.shop-balance strong'));
-  check('shop tab badge counts the Vault', (await text('#badge-shop')) === '1', await text('#badge-shop'));
+  check('shop tab badge counts the Vault', (await text('#badge-rewards')) === '1', await text('#badge-rewards'));
   await evaluate(`[...document.querySelectorAll('.screen-shop .chip')].find((c) => c.textContent.includes('Grab Bag')).click()`);
   check('bag panel renders', await waitFor('.bag-panel'));
   await shot('15-bag');
@@ -247,16 +251,18 @@ try {
   await shot('16-prize');
   await evaluate(`[...document.querySelectorAll('.prize-actions button')].find((b) => b.textContent === 'Done').click()`);
   check('draw spent points', (await text('.shop-balance strong'))?.includes('36'), await text('.shop-balance strong'));
-  await evaluate(`[...document.querySelectorAll('.screen-shop .chip')].find((c) => c.textContent.includes('Vault')).click()`);
-  check('vault lists the dinner', (await evaluate(`[...document.querySelectorAll('.screen-shop .slip')].some((s) => s.textContent.includes('A Nice Dinner Out'))`)));
-  await evaluate(`[...document.querySelectorAll('.screen-shop .slip')].find((s) => s.textContent.includes('A Nice Dinner Out')).querySelector('.btn-primary').click()`);
+  await evaluate(`location.hash = '#/rewards'`);
+  await waitFor('.screen-rewards');
+  await evaluate(`[...document.querySelectorAll('.screen-rewards .chip')].find((c) => c.textContent.includes('Vault')).click()`);
+  check('vault lists the dinner', (await evaluate(`[...document.querySelectorAll('.screen-rewards .slip')].some((s) => s.textContent.includes('A Nice Dinner Out'))`)));
+  await evaluate(`[...document.querySelectorAll('.screen-rewards .slip')].find((s) => s.textContent.includes('A Nice Dinner Out')).querySelector('.btn-primary').click()`);
   await finishDialogue();
   check('redeem seal appears', await waitFor('.seal'));
   await holdSeal(1800);
   check('redeem hand-back appears', await waitFor('.seal-done', 4000));
   await evaluate(`document.querySelector('.seal-stage .btn-primary').click()`);
   await finishDialogue();
-  check('redeemed item moves to Redeemed', (await evaluate(`document.querySelectorAll('.screen-shop .slip-done').length`)) === 1);
+  check('redeemed item moves to Redeemed', (await evaluate(`document.querySelectorAll('.screen-rewards .slip-done').length`)) === 1);
   await shot('17-vault');
 
   // Seasonal: use the dev panel date override (module state, so set it after load) and check the xmas quest

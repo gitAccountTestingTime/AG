@@ -106,7 +106,8 @@ export async function drawFromBag(store) {
 export async function redeemPurchase(store, purchase) {
   await say(store, DIALOGUE.redeemVerify);
   const verified = await verifySeal(store, purchase.title, {
-    doneText: 'The Guild Master has sealed the reward. Please hand the device back to the adventurer.',
+    doneText: 'The Guild Master has sealed the reward. The device is back in your hands, adventurer.',
+    doneButton: 'Reward Claimed!',
   });
   if (!verified) {
     await say(store, DIALOGUE.redeemCancelled);

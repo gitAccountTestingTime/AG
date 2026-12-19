@@ -43,17 +43,17 @@ export async function abandonQuest(store, id) {
   return true;
 }
 
-// Resolves true once the seal is held for long enough and the device has been handed back,
-// false if cancelled. `doneText` is shown on the hand-back screen.
-export function verifySeal(store, title, { doneText = 'The Guild Master has sealed the quest. Please hand the device back to the adventurer.' } = {}) {
+// Resolves true once the seal is held for long enough and the adventurer taps the confirm button,
+// false if cancelled. `doneText` and `doneButton` are shown on the confirmation screen.
+export function verifySeal(store, title, { doneText = 'The Guild Master has sealed the quest. The device is back in your hands, adventurer.', doneButton = 'Quest Complete!' } = {}) {
   return new Promise((resolve) => {
     const finish = (value) => {
       backdrop.remove();
       resolve(value);
     };
-    // After the seal lands, ask the Guild Master to hand the device back before the celebration.
+    // After the seal lands, the adventurer confirms before the celebration.
     const showHandBack = () => {
-      const button = h('button', { type: 'button', class: 'btn btn-primary', text: 'Hand the device back', onclick: () => finish(true) });
+      const button = h('button', { type: 'button', class: 'btn btn-primary', text: doneButton, onclick: () => finish(true) });
       stage.replaceChildren(
         h('div', { class: 'seal-done', 'aria-hidden': 'true', text: '✅' }),
         h('h2', { text: 'Verified!' }),
@@ -79,18 +79,21 @@ export function verifySeal(store, title, { doneText = 'The Guild Master has seal
   });
 }
 
-function celebrate(store, { quest, points, repeat, earnedBefore, earnedAfter }) {
+function celebrate(store, { quest, points, repeat, earnedBefore, earnedAfter, granted = null }) {
   return new Promise((resolve) => {
     const settings = store.save.settings;
     const pointsEl = h('span', { class: 'cele-points-num', text: '0' });
     const totalEl = h('span', { text: String(earnedBefore) });
     const rewardText = repeat ? quest.repeat.description : quest.reward.description;
+    const grantedText = granted
+      ? (granted.credit ? 'Added to your Tracker in Rewards.' : 'Added to your Vault in Rewards.')
+      : null;
     const panel = h('div', { class: 'celebration', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Quest complete' },
       h('div', { class: 'stamp', text: repeat ? 'DONE AGAIN' : 'QUEST COMPLETE' }),
       h('h2', { class: 'cele-title', text: quest.title }),
       h('div', { class: 'cele-points' }, '+', pointsEl, ' guild points'),
       h('p', { class: 'cele-total' }, 'Total Earned: ', totalEl),
-      rewardText ? h('div', { class: 'cele-reward' }, h('strong', { text: 'Reward from the Guild Master' }), h('p', { text: rewardText })) : null,
+      rewardText ? h('div', { class: 'cele-reward' }, h('strong', { text: 'Reward from the Guild Master' }), h('p', { text: rewardText }), grantedText ? h('p', { class: 'muted small', text: grantedText }) : null) : null,
       h('button', { type: 'button', class: 'btn btn-primary', text: 'Continue', onclick: () => { backdrop.remove(); resolve(); } }),
     );
     const backdrop = h('div', { class: 'modal-backdrop celebration-backdrop' }, panel);
@@ -157,7 +160,7 @@ export async function turnInQuest(store, id, { repeat = false } = {}) {
   }
   navigate('#/completed');
   const done = result.events.find((e) => e.type === 'questCompleted');
-  await celebrate(store, { quest, points: done.points, repeat, earnedBefore, earnedAfter: store.totals.earned });
+  await celebrate(store, { quest, points: done.points, repeat, earnedBefore, earnedAfter: store.totals.earned, granted: done.granted ?? null });
 
   await say(store, repeat ? DIALOGUE.repeatComplete : DIALOGUE.questComplete, { quest: quest.title, points: done.points });
 

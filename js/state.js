@@ -96,6 +96,19 @@ function makePurchase(save, fields, credit = null) {
   };
 }
 
+// Turning in a quest can add its reward to the Rewards tab: an amount on a tracker (`reward.credit`) or
+// a one-off Vault item (`reward.vault`). Returns the new purchase, or null when the reward has neither.
+function grantQuestReward(save, quest, shop, at) {
+  const reward = quest.reward;
+  const credit = reward.credit ? creditFor(shop ?? {}, reward) : null;
+  if (!credit && !reward.vault) return null;
+  const purchase = makePurchase(save, {
+    itemId: `quest:${quest.id}`, source: 'quest', title: reward.description, description: `Reward for "${quest.title}".`, cost: 0, at,
+  }, credit);
+  save.purchases.push(purchase);
+  return purchase;
+}
+
 function cleanName(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
@@ -156,9 +169,10 @@ export function reduce(save, action, deps) {
       entry.status = 'completed';
       entry.completions.push(at);
       addLedger(next, { type: 'earn', amount: quest.reward.points, source: `quest:${quest.id}`, at });
+      const granted = grantQuestReward(next, quest, shop, at);
       const rankAfter = getRank(totals(next).earned, ranks);
       const unlocked = newlyUnlocked(quests, save, next, now).map((q) => q.id);
-      events.push({ type: 'questCompleted', id: quest.id, points: quest.reward.points, repeat: false, unlocked, rankBefore, rankAfter });
+      events.push({ type: 'questCompleted', id: quest.id, points: quest.reward.points, repeat: false, unlocked, rankBefore, rankAfter, granted });
       if (rankBefore.id !== rankAfter.id) events.push({ type: 'rankUp', from: rankBefore, to: rankAfter });
       break;
     }

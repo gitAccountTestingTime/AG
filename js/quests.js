@@ -126,7 +126,7 @@ export function formatRemaining(ms) {
 }
 
 // Checks quest definitions. Errors must be fixed; warnings are informational (placeholders, pacing).
-export function validateQuests(quests) {
+export function validateQuests(quests, trackers = null) {
   const errors = [];
   const warnings = [];
   const ids = new Set();
@@ -147,6 +147,14 @@ export function validateQuests(quests) {
     if (q.duration && !(q.duration.days > 0)) errors.push(`${label}: duration.days must be positive`);
     if (q.placeholder) warnings.push(`${label}: placeholder content needs real text`);
     if (q.reward?.description?.includes('[PLACEHOLDER]')) warnings.push(`${label}: reward description is still a placeholder`);
+    const credit = q.reward?.credit;
+    if (credit) {
+      const tracker = trackers?.find((t) => t.id === credit.tracker);
+      if (trackers && !tracker) errors.push(`${label}: reward credit uses unknown tracker "${credit.tracker}"`);
+      if (!(credit.amount > 0)) errors.push(`${label}: reward credit amount must be positive`);
+      else if (tracker && tracker.unit !== 'dollars' && !Number.isInteger(credit.amount)) errors.push(`${label}: ${tracker.unit} credits must be whole numbers`);
+      if (q.reward.vault) errors.push(`${label}: a reward goes to a tracker or the Vault, not both`);
+    }
   }
 
   const byId = new Map(quests.map((q) => [q.id, q]));

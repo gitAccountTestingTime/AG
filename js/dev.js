@@ -73,7 +73,7 @@ export function initDev(app, { rerender }) {
         class: 'btn',
         text: 'Validate quests',
         onclick: () => {
-          const { errors, warnings } = validateQuests(QUESTS);
+          const { errors, warnings } = validateQuests(QUESTS, SHOP.trackers);
           errors.push(...validateShop(SHOP).map((e) => `shop: ${e}`));
           report.textContent = `Errors (${errors.length}):\n${errors.join('\n') || '  none'}\n\nPlaceholders (${warnings.length}):\n${warnings.join('\n')}`;
         },

@@ -45,6 +45,7 @@ export const DIALOGUE = {
     { who: 'mira', mood: 'wink', text: 'It shows your name, your party, your rank, and your guild points. Total Earned decides your rank and which quests unlock.' },
     { who: 'paige', mood: 'neutral', text: '"Available" points are separate. Those are for spending at Dolgrim\'s shop. Do not ask what is in his bag. He will not tell you.' },
     { who: 'mira', mood: 'happy', text: 'That is the Shop! Dolgrim sells set rewards, and he keeps a Grab Bag of surprises.', go: '#/shop', highlight: '#tab-shop' },
+    { who: 'mira', mood: 'happy', text: 'Everything you earn or buy lands in Rewards. Balances like art supply money go on your Tracker, and bigger rewards wait in the Vault.', go: '#/rewards', highlight: '#tab-rewards' },
     { who: 'mira', mood: 'surprised', text: 'Oh, and sometimes special requests appear out of nowhere. Keep an eye out!' },
     { who: 'paige', mood: 'wink', text: 'Your first request is already on the board. Try not to lose it.', go: '#/board' },
   ],
@@ -97,8 +98,8 @@ export const DIALOGUE = {
     { who: 'dolgrim', mood: 'smug', text: `Name's Dolgrim, quartermaster of the ${GUILD.name}. I sell what the ${GUILD.master} lets me sell.` },
     { who: 'dolgrim', mood: 'neutral', text: 'Spend your Available points on the wares: small, medium, large. What you see is what you get.' },
     { who: 'dolgrim', mood: 'wink', text: "Or try the Grab Bag. A pull costs less than it ought to, and the prizes are better on average. Not that I'd know. I never look." },
-    { who: 'dolgrim', mood: 'think', text: 'Art supplies, snacks, massage time and the like go on your Tracker. Take from it whenever you use them. I trust you. Mostly.' },
-    { who: 'dolgrim', mood: 'neutral', text: `Anything bigger goes in your Vault. When you are ready to cash one in, the ${GUILD.master} has to seal it. Rules are rules.` },
+    { who: 'dolgrim', mood: 'think', text: 'Art supplies, snacks, massage time and the like go on your Tracker in the Rewards tab. Take from it whenever you use them. I trust you. Mostly.' },
+    { who: 'dolgrim', mood: 'neutral', text: `Anything bigger goes in your Vault, also in Rewards. When you are ready to cash one in, the ${GUILD.master} has to seal it. Rules are rules.` },
   ],
   redeemVerify: [
     { who: 'dolgrim', mood: 'neutral', text: `Cashing it in, are we? Hand the ${GUILD.master} the device. Press and hold the seal.` },
