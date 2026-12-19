@@ -26,7 +26,7 @@ export const QUESTS = [
     title: 'Your First Request',
     client: 'Mira Brightdesk',
     description: 'Every new adventurer must complete one small request to prove the paperwork works. Tell the Guild Master one thing you are looking forward to this week.',
-    reward: reward(3, 'A small welcome treat from the Guild Master.', credit('treat', 1)),
+    reward: reward(3, 'A small welcome treat from the Guild Master.'),
   },
 
   // ------------------------------------------------------------ Cooking Path
@@ -62,7 +62,7 @@ export const QUESTS = [
     id: 'food-05', path: 'cooking', category: 'Crafting', difficulty: 'B',
     title: 'The Grand Feast',
     description: 'The final trial of the Cooking Path: prepare a full homemade dinner.',
-    reward: reward(35, 'A legendary grade cooking purchase (Bakeware or a knife set, your choice!).', VAULT),
+    reward: reward(35, 'A legendary grade cooking purchase (Bakeware or a knife set, your choice!).'),
     prereqs: after('food-03', 'food-04'),
   },
 
@@ -99,7 +99,7 @@ export const QUESTS = [
     id: 'art-05', path: 'art', category: 'Hunting', difficulty: 'B',
     title: 'The Bestiary Trio',
     description: 'Create a trio of fantasy creatures: one land-based, one air-based, and one sea-based. You can choose the medium. You must be satisfied with them before turning this quest in.',
-    reward: reward(30, "Mystery Art Supply Box", VAULT),
+    reward: reward(30, "Mystery Art Supply Box"),
     prereqs: after('art-03', 'art-04'),
   },
 
@@ -133,7 +133,7 @@ export const QUESTS = [
     id: 'trek-04', path: 'journey', category: 'Exploration', difficulty: 'B',
     title: 'The Grand Expedition',
     description: 'Book some portion of our trip next year.',
-    reward: reward(30, 'Journey Preparation Package', VAULT),
+    reward: reward(30, 'Journey Preparation Package'),
     prereqs: after('trek-03'),
   },
 
@@ -170,7 +170,7 @@ export const QUESTS = [
     id: 'watch-05', path: 'content', category: 'Social', difficulty: 'C',
     title: "The Creators' Council",
     description: "Host a 'show and tell' of a favorite creator's content. It can be about anything, but should be long enough that snacks are a good idea. Naturally, that means you must provide snacks.",
-    reward: reward(20, "Creator Creations Package", VAULT),
+    reward: reward(20, "Creator Creations Package"),
     prereqs: after('watch-02', 'watch-03', 'watch-04'),
   },
 
