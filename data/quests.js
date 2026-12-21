@@ -179,7 +179,7 @@ export const QUESTS = [
     id: 'side-01', path: 'side', category: 'Relax', difficulty: 'F',
     title: 'Inner Peace Training',
     description: 'Spend a few quiet minutes meditating.',
-    reward: reward(3,),
+    reward: reward(3, "10 Minute Massage Voucher", credit('massage', 10)),
     prereqs: after('intro-01'),
     repeat: { points: 1, cooldownDays: 1, description: 'A little more inner peace.' },
   },
