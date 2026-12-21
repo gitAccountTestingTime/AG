@@ -13,6 +13,7 @@ const TBD = '[PLACEHOLDER] A reward from the Guild Master (details to be announc
 // A reward can also say where it goes when the quest is turned in (see the Rewards tab):
 //   credit('art', 10)  adds an amount to a tracker (ids are in data/shop.js, TRACKERS)
 //   VAULT              adds a one-off item to the Vault, for the Guild Master to seal when redeemed
+//                      (add `details: '...'` to show extra text, such as options to choose from)
 // With neither, the reward is only shown in the turn-in celebration. Repeats give points only.
 const reward = (points, description = TBD, extra = {}) => ({ points, description, ...extra });
 const credit = (tracker, amount) => ({ credit: { tracker, amount } });
@@ -62,8 +63,8 @@ export const QUESTS = [
     id: 'food-05', path: 'cooking', category: 'Crafting', difficulty: 'B',
     title: 'The Grand Feast',
     description: 'The final trial of the Cooking Path: prepare a full homemade dinner.',
-    reward: reward(35, 'A legendary grade cooking purchase (Bakeware or a knife set, your choice!).'),
-    prereqs: after('food-03', 'food-04'),
+    reward: reward(35, 'Legendary Grade Cooking Purchase', { ...VAULT, details: 'Your choice of Bakeware or a knife set. Decide which one before you redeem it!' }),
+    prereqs: after('food-03', 'food-04'), 
   },
 
   // ---------------------------------------------------------------- Art Path

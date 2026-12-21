@@ -232,7 +232,6 @@ try {
   check('balance drops by the amount used', await waitFor('.tracker-balance'));
   check('art balance is $2.50', (await text('.tracker-balance'))?.includes('$2.50'), await text('.tracker-balance'));
   check('activity log lists an undo', (await evaluate(`document.querySelectorAll('.tracker-log .btn').length`)) === 1);
-  check('the first quest credited the treat tracker', (await evaluate(`[...document.querySelectorAll('.tracker-card')].some((c) => c.textContent.includes('Desserts') && c.textContent.includes('1 left'))`)));
   await evaluate(`location.hash = '#/shop'`);
   await waitFor('.ware');
   await evaluate(`[...document.querySelectorAll('.screen-shop .chip')].find((c) => c.textContent.includes('Wares')).click()`);
@@ -250,7 +249,7 @@ try {
   check('prize is revealed', await waitFor('.prize-card', 4000));
   await shot('16-prize');
   await evaluate(`[...document.querySelectorAll('.prize-actions button')].find((b) => b.textContent === 'Done').click()`);
-  check('draw spent points', (await text('.shop-balance strong'))?.includes('36'), await text('.shop-balance strong'));
+  check('draw spent points', (await text('.shop-balance strong'))?.includes('35'), await text('.shop-balance strong'));
   await evaluate(`location.hash = '#/rewards'`);
   await waitFor('.screen-rewards');
   await evaluate(`[...document.querySelectorAll('.screen-rewards .chip')].find((c) => c.textContent.includes('Vault')).click()`);

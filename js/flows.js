@@ -93,7 +93,7 @@ function celebrate(store, { quest, points, repeat, earnedBefore, earnedAfter, gr
       h('h2', { class: 'cele-title', text: quest.title }),
       h('div', { class: 'cele-points' }, '+', pointsEl, ' guild points'),
       h('p', { class: 'cele-total' }, 'Total Earned: ', totalEl),
-      rewardText ? h('div', { class: 'cele-reward' }, h('strong', { text: 'Reward from the Guild Master' }), h('p', { text: rewardText }), grantedText ? h('p', { class: 'muted small', text: grantedText }) : null) : null,
+      rewardText ? h('div', { class: 'cele-reward' }, h('strong', { text: 'Reward from the Guild Master' }), h('p', { text: rewardText }), !repeat && quest.reward.details ? h('p', { class: 'muted small', text: quest.reward.details }) : null, grantedText ? h('p', { class: 'muted small', text: grantedText }) : null) : null,
       h('button', { type: 'button', class: 'btn btn-primary', text: 'Continue', onclick: () => { backdrop.remove(); resolve(); } }),
     );
     const backdrop = h('div', { class: 'modal-backdrop celebration-backdrop' }, panel);

@@ -103,7 +103,7 @@ function grantQuestReward(save, quest, shop, at) {
   const credit = reward.credit ? creditFor(shop ?? {}, reward) : null;
   if (!credit && !reward.vault) return null;
   const purchase = makePurchase(save, {
-    itemId: `quest:${quest.id}`, source: 'quest', title: reward.description, description: `Reward for "${quest.title}".`, cost: 0, at,
+    itemId: `quest:${quest.id}`, source: 'quest', title: reward.description, description: reward.details ?? `Reward for "${quest.title}".`, cost: 0, at,
   }, credit);
   save.purchases.push(purchase);
   return purchase;

@@ -13,8 +13,8 @@
 // Ids are permanent (saves refer to them): never rename or reuse an id.
 
 export const SHOP_RULES = {
-  drawCost: 9,        // points per pull from the bag
-  pityAfter: 15,      // after this many pulls without a Rare or better, the next pull is guaranteed one
+  drawCost: 10,        // points per pull from the bag
+  pityAfter: 10,      // after this many pulls without a Rare or better, the next pull is guaranteed one
   dailyDrawLimit: 0,  // pulls per calendar day, so the Guild Master is not buried in prizes (0 = no limit)
 };
 
@@ -60,9 +60,10 @@ export const SHOP_ITEMS = [
 
 // Rarities are ordered from most to least common. `weight` is the chance out of the total.
 export const RARITIES = [
-  { id: 'common', label: 'Common', weight: 58, color: '#b7a58a', emoji: '⚪' },
-  { id: 'uncommon', label: 'Uncommon', weight: 30, color: '#6fbf73', emoji: '🟢' },
-  { id: 'rare', label: 'Rare', weight: 10, color: '#5aa9e6', emoji: '🔵' },
+  { id: 'common', label: 'Common', weight: 45, color: '#b7a58a', emoji: '⚪' },
+  { id: 'uncommon', label: 'Uncommon', weight: 27, color: '#6fbf73', emoji: '🟢' },
+  { id: 'rare', label: 'Rare', weight: 17, color: '#5aa9e6', emoji: '🔵' },
+  { id: 'epic', label: 'Epic', weight: 9, color: '#88119e', emoji: '🟣' },
   { id: 'legendary', label: 'Legendary', weight: 2, color: '#f0c040', emoji: '🌟' },
 ];
 
@@ -71,32 +72,37 @@ export const PITY_RARITY = 'rare';
 
 // Every prize in the bag. Within a rarity, each prize is equally likely.
 export const PRIZES = [
-  // Common (about $5)
+  // Common 
   { id: 'c-content', rarity: 'common', credit: { tracker: 'content', amount: 5 }, title: '$5 in Game/Content Purchases', description: 'A new game or other bit of content.', worth: 5 },
   { id: 'c-outdoors', rarity: 'common', credit: { tracker: 'outdoors', amount: 5 }, title: '$5 in REI (or equivalent) Purchases', description: 'A little something for the trail.', worth: 5 },
   { id: 'c-massage', rarity: 'common', credit: { tracker: 'massage', amount: 5 }, title: '5 Minute Massage Voucher', description: 'A short, enjoyable massage from the Guild Master.', worth: 5 },
   { id: 'c-art', rarity: 'common', credit: { tracker: 'art', amount: 5 }, title: '$5 in Art Supply Purchases', description: 'A little something for the art kit.', worth: 5 },
 
-  // Uncommon (about $8)
+  // Uncommon 
   { id: 'u-massage', rarity: 'uncommon', credit: { tracker: 'massage', amount: 10 }, title: '10 Minute Massage Voucher', description: 'A well-earned massage from the Guild Master.', worth: 10 },
   { id: 'u-art', rarity: 'uncommon', credit: { tracker: 'art', amount: 10 }, title: '$10 in Art Supply Purchases', description: 'Something for the art kit.', worth: 10 },
   { id: 'u-content', rarity: 'uncommon', credit: { tracker: 'content', amount: 10 }, title: '$10 in Game/Content Purchases', description: 'A new game or other bit of content.', worth: 10 },
   { id: 'u-outdoors', rarity: 'uncommon', credit: { tracker: 'outdoors', amount: 10 }, title: '$10 in REI (or equivalent) Purchases', description: 'Something for the trail.', worth: 10 },
   { id: 'u-snack', rarity: 'uncommon', credit: { tracker: 'treat', amount: 1 }, title: 'A Dessert or Snack Purchase', description: 'One tasty treat, ordered or bought just for you.', worth: 8 },
 
-  // Rare (about $18)
+  // Rare 
   { id: 'r-breakfast', rarity: 'rare', title: 'Breakfast in Bed', description: 'Breakfast, delivered to you. Mind the crumbs ;).', worth: 15 },
   { id: 'r-massage', rarity: 'rare', credit: { tracker: 'massage', amount: 20 }, title: '20 Minute Massage Voucher', description: 'A proper massage from the Guild Master.', worth: 15 },
-  { id: 'r-date', rarity: 'rare', title: 'Movie Date Night', description: 'A night out at the movies, planned by the Guild Master.', worth: 30 },
   { id: 'r-meal', rarity: 'rare', credit: { tracker: 'meal', amount: 1 }, title: 'Ordering Something Tasty for a Meal', description: 'Skip the cooking. Pick a meal to order in.', worth: 15 },
   { id: 'r-art', rarity: 'rare', credit: { tracker: 'art', amount: 20 }, title: '$20 in Art Supply Purchases', description: 'Fresh supplies for the next masterpiece.', worth: 20 },
   { id: 'r-content', rarity: 'rare', credit: { tracker: 'content', amount: 20 }, title: '$20 in Game/Content Purchases', description: 'A new game or a good chunk of content.', worth: 20 },
 
-  // Legendary ($44+)
+  // Epic 
+  { id: 'e-massage', rarity: 'epic', credit: { tracker: 'massage', amount: 30 }, title: '30 Minute Massage Voucher', description: 'A thorough massage from the Guild Master.', worth: 15 },
+  { id: 'e-date', rarity: 'epic', title: 'Movie Date Night', description: 'A night out at the movies, planned by the Guild Master. Movie of your choice!', worth: 30 },
+  { id: 'e-art', rarity: 'epic', credit: { tracker: 'art', amount: 20 }, title: '$40 in Art Supply Purchases', description: 'Fresh supplies for the next masterpiece.', worth: 20 },
+  { id: 'e-content', rarity: 'epic', credit: { tracker: 'content', amount: 20 }, title: '$40 in Game/Content Purchases', description: 'A new game or a good chunk of content.', worth: 20 },
+
+  // Legendary 
   { id: 'l-spa', rarity: 'legendary', title: 'The Royal Treatment', description: 'A 45 minute massage, with appropriate mood setting. You decide, and are given.', worth: 45 },
   { id: 'l-supplies', rarity: 'legendary', title: 'The Great Restock', description: 'Fresh supplies for the next masterpiece. One trip shopping spree for art supplies of your choice.', worth: 100 },
   { id: 'l-games', rarity: 'legendary', title: 'The Grand Games', description: 'One game/entertainment purchase of your choice. Price irrelevant.', worth: 70 },
-  { id: 'l-dice', rarity: 'legendary', title: 'The Dice Master', description: 'A dice vault of your choice for your tabletop adventures and enjoyment.', worth: 150 },
+  { id: 'l-dice', rarity: 'legendary', title: 'The Dice Master', description: 'A dice vault of your choice for your tabletop adventures and enjoyment. One awesome set of dice included.', worth: 150 },
 ];
 
 // Everything the logic layer needs, in one object.

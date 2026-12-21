@@ -4,7 +4,7 @@ import { SHOP, SHOP_ITEMS, PRIZES, SHOP_RULES, PITY_RARITY, TRACKERS } from '../
 import { QUESTS } from '../data/quests.js';
 import { reduce, validateSave, migrate, createNewSave } from '../js/state.js';
 import { totals } from '../js/ledger.js';
-import { rollPrize, validateShop, drawInfo, itemInfo, weightedPick, trackerBalances, formatAmount } from '../js/shop.js';
+import { rollPrize, validateShop, drawInfo, itemInfo, weightedPick, trackerBalances, formatAmount, isPityRarity } from '../js/shop.js';
 import { registered, deps, run, complete, NOW, at } from './helpers.js';
 import { validateQuests } from '../js/quests.js';
 
@@ -41,7 +41,7 @@ test('weightedPick and rollPrize respect weights and rarity pools', () => {
   assert.equal(last.rarity, 'legendary');
   for (let i = 0; i < 200; i++) {
     const prize = rollPrize(SHOP, Math.random, { guaranteed: true });
-    assert.ok(['rare', 'legendary'].includes(prize.rarity), `guaranteed roll gave ${prize.rarity}`);
+    assert.ok(isPityRarity(SHOP, prize.rarity), `guaranteed roll gave ${prize.rarity}`);
   }
 });
 
@@ -209,7 +209,9 @@ test('shop state survives validation and migration of older saves', () => {
 });
 
 test('quest rewards: a credited reward lands on its tracker when the quest is turned in', () => {
-  const save = complete(registered(), 'intro-01');
+  const base = QUESTS.find((q) => q.id === 'intro-01');
+  const credited = [{ ...base, reward: { points: 3, description: 'A treat.', credit: { tracker: 'treat', amount: 1 } } }];
+  const save = complete(registered(), 'intro-01', NOW, credited);
   assert.equal(save.purchases.length, 1);
   assert.equal(save.purchases[0].status, 'banked');
   assert.equal(save.purchases[0].source, 'quest');
@@ -222,10 +224,14 @@ test('quest rewards: a credited reward lands on its tracker when the quest is tu
 
 test('quest rewards: a vault reward waits in the Vault, and a plain reward adds nothing', () => {
   const base = QUESTS.find((q) => q.id === 'intro-01');
-  const vaulted = [{ ...base, reward: { points: 3, description: 'A big surprise.', vault: true } }];
+  const vaulted = [{ ...base, reward: { points: 3, description: 'A big surprise.', vault: true, details: 'Pick one of two.' } }];
   const save = complete(registered(), 'intro-01', NOW, vaulted);
   assert.equal(save.purchases[0].status, 'purchased');
   assert.equal(save.purchases[0].title, 'A big surprise.');
+  assert.equal(save.purchases[0].description, 'Pick one of two.');
+  const food = QUESTS.find((q) => q.id === 'food-05');
+  assert.equal(food.reward.vault, true);
+  assert.ok(food.reward.details);
   const plain = [{ ...base, reward: { points: 3, description: 'Just a thank you.' } }];
   assert.equal(complete(registered(), 'intro-01', NOW, plain).purchases.length, 0);
 });
