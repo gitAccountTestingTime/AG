@@ -73,7 +73,7 @@ export const PITY_RARITY = 'rare';
 // Every prize in the bag. Within a rarity, each prize is equally likely.
 export const PRIZES = [
   // Common 
-  { id: 'c-content', rarity: 'common', credit: { tracker: 'content', amount: 5 }, title: '$5 in Game/Content Purchases', description: 'A new game or other bit of content.', worth: 5 },
+  { id: 'c-content', rarity: 'common', credit: { tracker: 'content', amount: 5 }, title: '$5 in Game/Content Purchases', description: 'A little money towards fun!', worth: 5 },
   { id: 'c-outdoors', rarity: 'common', credit: { tracker: 'outdoors', amount: 5 }, title: '$5 in REI (or equivalent) Purchases', description: 'A little something for the trail.', worth: 5 },
   { id: 'c-massage', rarity: 'common', credit: { tracker: 'massage', amount: 5 }, title: '5 Minute Massage Voucher', description: 'A short, enjoyable massage from the Guild Master.', worth: 5 },
   { id: 'c-art', rarity: 'common', credit: { tracker: 'art', amount: 5 }, title: '$5 in Art Supply Purchases', description: 'A little something for the art kit.', worth: 5 },
@@ -81,7 +81,7 @@ export const PRIZES = [
   // Uncommon 
   { id: 'u-massage', rarity: 'uncommon', credit: { tracker: 'massage', amount: 10 }, title: '10 Minute Massage Voucher', description: 'A well-earned massage from the Guild Master.', worth: 10 },
   { id: 'u-art', rarity: 'uncommon', credit: { tracker: 'art', amount: 10 }, title: '$10 in Art Supply Purchases', description: 'Something for the art kit.', worth: 10 },
-  { id: 'u-content', rarity: 'uncommon', credit: { tracker: 'content', amount: 10 }, title: '$10 in Game/Content Purchases', description: 'A new game or other bit of content.', worth: 10 },
+  { id: 'u-content', rarity: 'uncommon', credit: { tracker: 'content', amount: 10 }, title: '$10 in Game/Content Purchases', description: 'A bit of money towards fun!', worth: 10 },
   { id: 'u-outdoors', rarity: 'uncommon', credit: { tracker: 'outdoors', amount: 10 }, title: '$10 in REI (or equivalent) Purchases', description: 'Something for the trail.', worth: 10 },
   { id: 'u-snack', rarity: 'uncommon', credit: { tracker: 'treat', amount: 1 }, title: 'A Dessert or Snack Purchase', description: 'One tasty treat, ordered or bought just for you.', worth: 8 },
 
@@ -90,13 +90,14 @@ export const PRIZES = [
   { id: 'r-massage', rarity: 'rare', credit: { tracker: 'massage', amount: 20 }, title: '20 Minute Massage Voucher', description: 'A proper massage from the Guild Master.', worth: 15 },
   { id: 'r-meal', rarity: 'rare', credit: { tracker: 'meal', amount: 1 }, title: 'Ordering Something Tasty for a Meal', description: 'Skip the cooking. Pick a meal to order in.', worth: 15 },
   { id: 'r-art', rarity: 'rare', credit: { tracker: 'art', amount: 20 }, title: '$20 in Art Supply Purchases', description: 'Fresh supplies for the next masterpiece.', worth: 20 },
-  { id: 'r-content', rarity: 'rare', credit: { tracker: 'content', amount: 20 }, title: '$20 in Game/Content Purchases', description: 'A new game or a good chunk of content.', worth: 20 },
+  { id: 'r-content', rarity: 'rare', credit: { tracker: 'content', amount: 20 }, title: '$20 in Game/Content Purchases', description: 'Some money towards fun!', worth: 20 },
 
   // Epic 
   { id: 'e-massage', rarity: 'epic', credit: { tracker: 'massage', amount: 30 }, title: '30 Minute Massage Voucher', description: 'A thorough massage from the Guild Master.', worth: 15 },
   { id: 'e-date', rarity: 'epic', title: 'Movie Date Night', description: 'A night out at the movies, planned by the Guild Master. Movie of your choice!', worth: 30 },
-  { id: 'e-art', rarity: 'epic', credit: { tracker: 'art', amount: 20 }, title: '$40 in Art Supply Purchases', description: 'Fresh supplies for the next masterpiece.', worth: 20 },
-  { id: 'e-content', rarity: 'epic', credit: { tracker: 'content', amount: 20 }, title: '$40 in Game/Content Purchases', description: 'A new game or a good chunk of content.', worth: 20 },
+  { id: 'e-art', rarity: 'epic', credit: { tracker: 'art', amount: 40 }, title: '$40 in Art Supply Purchases', description: 'Fresh supplies for the next masterpiece.', worth: 40 },
+  { id: 'e-content', rarity: 'epic', credit: { tracker: 'content', amount: 40 }, title: '$40 in Game/Content Purchases', description: 'Money towards fun!', worth: 40 },
+  { id: 'e-game-dice', rarity: 'epic', title: 'The D6 of Fun', description: 'Steam winter sale purchases equal to the number rolled on a D6. May RNGesus be ever in your favor! ', worth: 50 },
 
   // Legendary 
   { id: 'l-spa', rarity: 'legendary', title: 'The Royal Treatment', description: 'A 45 minute massage, with appropriate mood setting. You decide, and are given.', worth: 45 },
