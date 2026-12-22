@@ -264,6 +264,27 @@ try {
   check('redeemed item moves to Redeemed', (await evaluate(`document.querySelectorAll('.screen-rewards .slip-done').length`)) === 1);
   await shot('17-vault');
 
+  // Guild Master awards bonus points from Settings
+  await evaluate(`location.hash = '#/settings'`);
+  await waitFor('.screen-settings');
+  await evaluate(`[...document.querySelectorAll('.screen-settings button')].find((b) => b.textContent === 'Award bonus points').click()`);
+  check('award form opens', await waitFor('.amount-input'));
+  await click('.modal-actions .btn-primary');
+  check('empty award is rejected and the form stays', await waitFor('.toast') && (await evaluate(`!!document.querySelector('.amount-input')`)));
+  await evaluate(`(() => { const [amount, note] = document.querySelectorAll('.modal .amount-input'); amount.value = '10'; note.value = 'Fixed the shelf'; })()`);
+  await click('.modal-actions .btn-primary');
+  await finishDialogue();
+  check('award needs the seal', await waitFor('.seal'));
+  await holdSeal(1800);
+  check('award hand-back appears', await waitFor('.seal-done', 4000));
+  await evaluate(`document.querySelector('.seal-stage .btn-primary').click()`);
+  check('award celebration appears', await waitFor('.celebration', 4000));
+  await sleep(1200);
+  check('award shows the note', (await text('.cele-title')) === 'Fixed the shelf', await text('.cele-title'));
+  await click('.celebration .btn-primary');
+  await finishDialogue();
+  check('award raised earned points', (await text('#earned-chip')) === '⭐ 113', await text('#earned-chip'));
+
   // Seasonal: use the dev panel date override (module state, so set it after load) and check the xmas quest
   await send('Page.navigate', { url: `${BASE}?dev=1` });
   await waitFor('#earned-chip');

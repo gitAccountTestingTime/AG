@@ -92,6 +92,12 @@ export const DIALOGUE = {
   redeemDone: [
     { who: 'dolgrim', mood: 'happy', text: 'Sealed and settled. Enjoy it.' },
   ],
+  awardVerify: [
+    { who: 'mira', mood: 'surprised', text: `Oh! The ${GUILD.master} has noticed something worth rewarding outside the quest board! Hand over the device. Press and hold the seal.` },
+  ],
+  awardDone: [
+    { who: 'mira', mood: 'happy', text: 'Noted in the ledger, {name}! Good deeds count, quest or no quest.' },
+  ],
 
   // Seasonal greetings. 
   xmas: [

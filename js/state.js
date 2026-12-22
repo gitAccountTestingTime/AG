@@ -9,6 +9,8 @@ import { rollPrize, isPityRarity, itemInfo, drawInfo, creditFor, trackerBalances
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'sqs.save';
 export const NAME_MAX = 24;
+export const AWARD_MAX = 500;
+export const AWARD_NOTE_MAX = 80;
 
 export const DEFAULT_SETTINGS = { textSpeed: 'normal', reducedMotion: false };
 
@@ -51,6 +53,7 @@ export function validateSave(obj) {
   for (const entry of obj.ledger) {
     if (!entry || !['earn', 'spend'].includes(entry.type)) return bad('Ledger entry has an invalid type');
     if (!Number.isFinite(entry.amount) || entry.amount < 0) return bad('Ledger entry has an invalid amount');
+    if (entry.note != null && typeof entry.note !== 'string') return bad('Ledger entry has an invalid note');
   }
   if (obj.purchases != null) {
     if (!Array.isArray(obj.purchases)) return bad('Purchases are invalid');
@@ -189,6 +192,21 @@ export function reduce(save, action, deps) {
       const rankAfter = getRank(totals(next).earned, ranks);
       const unlocked = newlyUnlocked(quests, save, next, now).map((q) => q.id);
       events.push({ type: 'questCompleted', id: quest.id, points: quest.repeat.points, repeat: true, unlocked, rankBefore, rankAfter });
+      if (rankBefore.id !== rankAfter.id) events.push({ type: 'rankUp', from: rankBefore, to: rankAfter });
+      break;
+    }
+
+    // The Guild Master grants points for something outside the quest board.
+    case 'award': {
+      const amount = action.amount;
+      const note = cleanName(action.note);
+      if (!Number.isInteger(amount) || amount < 1 || amount > AWARD_MAX) return fail('invalid-amount', `An award must be a whole number from 1 to ${AWARD_MAX}.`);
+      if (!note) return fail('invalid-note', 'Say what the award is for.');
+      if (note.length > AWARD_NOTE_MAX) return fail('too-long', `The note can be at most ${AWARD_NOTE_MAX} characters.`);
+      const rankBefore = getRank(totals(save).earned, ranks);
+      addLedger(next, { type: 'earn', amount, source: 'award', at, note });
+      const rankAfter = getRank(totals(next).earned, ranks);
+      events.push({ type: 'pointsAwarded', amount, note, rankBefore, rankAfter });
       if (rankBefore.id !== rankAfter.id) events.push({ type: 'rankUp', from: rankBefore, to: rankAfter });
       break;
     }

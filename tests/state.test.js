@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { QUESTS } from '../data/quests.js';
 import { RANKS } from '../data/ranks.js';
@@ -237,14 +237,14 @@ test('validateSave rejects bad shapes', () => {
 
 test('Save Scroll: round trip including Unicode', () => {
   let s = registered();
-  s = act(s, { type: 'register', name: 'Zoë ✨', party: 'Duo 🐉' }).save;
+  s = act(s, { type: 'register', name: 'ZoÃ« âœ¨', party: 'Duo ðŸ‰' }).save;
   s = complete(s, 'intro-01');
   const scroll = encodeSave(s);
   assert.match(scroll, /^SQS1:[A-Za-z0-9+/=]+:[0-9a-f]{8}$/);
   const back = decodeSave(scroll);
   assert.equal(back.ok, true);
   assert.deepEqual(back.save, migrate(s));
-  assert.equal(back.save.adventurer.name, 'Zoë ✨');
+  assert.equal(back.save.adventurer.name, 'ZoÃ« âœ¨');
 });
 
 test('Save Scroll: tolerates whitespace and line wrapping', () => {
@@ -278,3 +278,29 @@ test('summarizeSave describes a save for the import preview', () => {
   const sum = summarizeSave(s, RANKS);
   assert.deepEqual(sum, { name: 'Test', party: 'Duo', rank: 'Copper', earned: 3, completed: 1 });
 });
+
+test('award: adds earned points with a note, validates input, and can trigger a rank up', () => {
+  const s = registered();
+  const rankUpAt = RANKS[1].min;
+  const ok = act(s, { type: 'award', amount: 5, note: '  Cooked   dinner ' });
+  assert.equal(ok.ok, true);
+  assert.equal(totals(ok.save).earned, 5);
+  assert.equal(totals(ok.save).available, 5);
+  const entry = ok.save.ledger.at(-1);
+  assert.deepEqual([entry.type, entry.source, entry.note], ['earn', 'award', 'Cooked dinner']);
+  assert.equal(ok.events.find((e) => e.type === 'pointsAwarded').amount, 5);
+  assert.equal(validateSave(ok.save).ok, true);
+
+  assert.equal(act(s, { type: 'award', amount: 0, note: 'x' }).error, 'invalid-amount');
+  assert.equal(act(s, { type: 'award', amount: -3, note: 'x' }).error, 'invalid-amount');
+  assert.equal(act(s, { type: 'award', amount: 2.5, note: 'x' }).error, 'invalid-amount');
+  assert.equal(act(s, { type: 'award', amount: 100000, note: 'x' }).error, 'invalid-amount');
+  assert.equal(act(s, { type: 'award', amount: '5', note: 'x' }).error, 'invalid-amount');
+  assert.equal(act(s, { type: 'award', amount: 5, note: '   ' }).error, 'invalid-note');
+  assert.equal(act(s, { type: 'award', amount: 5, note: 'x'.repeat(200) }).error, 'too-long');
+  assert.equal(totals(s).earned, 0);
+
+  const ranked = act(s, { type: 'award', amount: rankUpAt, note: 'Big help' });
+  assert.ok(ranked.events.some((e) => e.type === 'rankUp'));
+});
+

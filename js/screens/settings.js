@@ -3,6 +3,7 @@ import { navigate } from '../router.js';
 import { encodeSave, decodeSave, summarizeSave } from '../saveScroll.js';
 import { RANKS } from '../../data/ranks.js';
 import { GUILD } from '../../data/guild.js';
+import { awardPoints } from '../flows.js';
 
 export const APP_VERSION = '1.0.0-mvp';
 
@@ -116,6 +117,7 @@ export function renderSettings(app) {
     h('h2', { class: 'section-title', text: 'Guild Office' }),
     h('div', { class: 'row' },
       h('button', { type: 'button', class: 'btn', text: 'Replay tutorial', onclick: () => app.replayTutorial() }),
+      h('button', { type: 'button', class: 'btn', text: 'Award bonus points', onclick: () => awardPoints(store) }),
       h('button', { type: 'button', class: 'btn btn-danger', text: 'Retire from the Guild', onclick: retire }),
     ),
     h('p', { class: 'muted small', text: `${GUILD.name} · version ${APP_VERSION}` }),

@@ -8,6 +8,7 @@ import { navigate } from './router.js';
 import { DIALOGUE, VARIANTS, QUEST_FINALE, RANK_FINALE } from '../data/dialogue.js';
 import { pickScene, completionScene, rankUpScene } from './variety.js';
 import { findQuest, repeatInfo, turnInBlock, formatRemaining } from './quests.js';
+import { AWARD_MAX, AWARD_NOTE_MAX } from './state.js';
 
 export function baseVars(store) {
   const a = store.save.adventurer;
@@ -116,6 +117,78 @@ function showRankUp(store, to) {
     ),
     buttons: [{ label: 'Onward!', value: true, variant: 'primary' }],
   });
+}
+
+/**
+ * Guild Master awards bonus points for something outside the quest board: form, seal, then a short
+ * celebration (and a rank up if it earns one).
+ */
+export async function awardPoints(store) {
+  const amountInput = h('input', { type: 'number', class: 'amount-input', inputmode: 'numeric', min: '1', max: String(AWARD_MAX), step: '1', 'aria-label': 'Points to award' });
+  const noteInput = h('input', { type: 'text', class: 'amount-input', maxlength: String(AWARD_NOTE_MAX), placeholder: 'What is it for?', 'aria-label': 'What the award is for' });
+  let amount;
+  let note;
+  for (;;) {
+    const asking = modal({
+      title: 'Award Bonus Points',
+      body: h('div', {},
+        h('p', { text: `For something outside the quest board. Whole points, up to ${AWARD_MAX}.` }),
+        amountInput,
+        noteInput,
+      ),
+      buttons: [
+        { label: 'Cancel', value: false, variant: 'ghost' },
+        { label: 'Continue', value: true, variant: 'primary' },
+      ],
+    });
+    amountInput.focus();
+    if ((await asking) !== true) return false;
+    amount = Number(amountInput.value);
+    note = noteInput.value.trim();
+    if (!Number.isInteger(amount) || amount < 1 || amount > AWARD_MAX) toast(`Enter a whole number from 1 to ${AWARD_MAX}.`);
+    else if (!note) toast('Say what the award is for.');
+    else break;
+  }
+
+  await say(store, DIALOGUE.awardVerify);
+  const verified = await verifySeal(store, `+${amount} points: ${note}`, {
+    doneText: 'The Guild Master has sealed the award. The device is back in your hands, adventurer.',
+    doneButton: 'Accept Award!',
+  });
+  if (!verified) return false;
+
+  const earnedBefore = store.totals.earned;
+  const result = store.dispatch({ type: 'award', amount, note });
+  if (!result.ok) {
+    toast(result.message);
+    return false;
+  }
+  const settings = store.save.settings;
+  const pointsEl = h('span', { class: 'cele-points-num', text: '0' });
+  const totalEl = h('span', { text: String(earnedBefore) });
+  await new Promise((resolve) => {
+    const panel = h('div', { class: 'celebration', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bonus points awarded' },
+      h('div', { class: 'stamp', text: 'BONUS AWARD' }),
+      h('h2', { class: 'cele-title', text: note }),
+      h('div', { class: 'cele-points' }, '+', pointsEl, ' guild points'),
+      h('p', { class: 'cele-total' }, 'Total Earned: ', totalEl),
+      h('button', { type: 'button', class: 'btn btn-primary', text: 'Continue', onclick: () => { backdrop.remove(); resolve(); } }),
+    );
+    const backdrop = h('div', { class: 'modal-backdrop celebration-backdrop' }, panel);
+    overlayRoot().append(backdrop);
+    confetti(settings);
+    countUp(pointsEl, 0, amount, 900, settings);
+    countUp(totalEl, earnedBefore, store.totals.earned, 900, settings);
+    panel.querySelector('button').focus();
+  });
+  await say(store, DIALOGUE.awardDone);
+
+  const rankUp = result.events.find((e) => e.type === 'rankUp');
+  if (rankUp) {
+    await say(store, rankUpScene(rankUp.to, { variants: VARIANTS, finales: RANK_FINALE }), { rank: rankUp.to.name });
+    await showRankUp(store, rankUp.to);
+  }
+  return true;
 }
 
 /**

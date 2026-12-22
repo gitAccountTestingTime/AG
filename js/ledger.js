@@ -10,12 +10,13 @@ export function totals(save) {
   return { earned, spent, available: earned - spent };
 }
 
-export function addLedger(save, { type, amount, source, at }) {
+export function addLedger(save, { type, amount, source, at, note }) {
   save.ledger.push({
     id: `L${save.ledger.length + 1}`,
     at,
     type,
     amount,
     source,
+    ...(note ? { note } : {}),
   });
 }
