@@ -5,7 +5,8 @@ import { playDialogue } from './dialog.js';
 import { createSeal } from './components/seal.js';
 import { confetti, countUp, shake } from './effects.js';
 import { navigate } from './router.js';
-import { DIALOGUE } from '../data/dialogue.js';
+import { DIALOGUE, VARIANTS, QUEST_FINALE, RANK_FINALE } from '../data/dialogue.js';
+import { pickScene, completionScene, rankUpScene } from './variety.js';
 import { findQuest, repeatInfo, turnInBlock, formatRemaining } from './quests.js';
 
 export function baseVars(store) {
@@ -140,12 +141,12 @@ export async function turnInQuest(store, id, { repeat = false } = {}) {
     }
   }
 
-  const answer = await say(store, DIALOGUE.turnInAsk, { quest: quest.title });
+  const answer = await say(store, pickScene('turnInAsk', VARIANTS.turnInAsk), { quest: quest.title });
   if (answer !== 'yes') {
     await say(store, DIALOGUE.turnInNotYet, { quest: quest.title });
     return false;
   }
-  await say(store, DIALOGUE.turnInVerify, { quest: quest.title });
+  await say(store, pickScene('turnInVerify', VARIANTS.turnInVerify), { quest: quest.title });
   const verified = await verifySeal(store, quest.title);
   if (!verified) {
     await say(store, DIALOGUE.turnInCancelled);
@@ -162,11 +163,11 @@ export async function turnInQuest(store, id, { repeat = false } = {}) {
   const done = result.events.find((e) => e.type === 'questCompleted');
   await celebrate(store, { quest, points: done.points, repeat, earnedBefore, earnedAfter: store.totals.earned, granted: done.granted ?? null });
 
-  await say(store, repeat ? DIALOGUE.repeatComplete : DIALOGUE.questComplete, { quest: quest.title, points: done.points });
+  await say(store, completionScene(quest, repeat, { variants: VARIANTS, finales: QUEST_FINALE }), { quest: quest.title, points: done.points });
 
   const rankUp = result.events.find((e) => e.type === 'rankUp');
   if (rankUp) {
-    await say(store, DIALOGUE.rankUp, { rank: rankUp.to.name });
+    await say(store, rankUpScene(rankUp.to, { variants: VARIANTS, finales: RANK_FINALE }), { rank: rankUp.to.name });
     await showRankUp(store, rankUp.to);
   }
   if (done.unlocked.length > 0) {
