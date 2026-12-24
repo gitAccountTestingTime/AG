@@ -240,7 +240,7 @@ export const QUESTS = [
     id: 'xmas-01', path: 'side', category: 'Special', difficulty: 'D',
     title: 'The Gingerbread Diorama Commission',
     client: 'The Winter Festival Committee',
-    description: 'The Winter Festival needs a centerpiece. Create a scene using gingerbread cookies...Then enjoy devouring it monster-style with your party. Rawr.',
+    description: 'The Winter Festival needs a centerpiece. Create a scene using gingerbread cookies (or some other tasty treat!)...Then enjoy devouring it monster-style with your party. Rawr.',
     reward: reward(8, "1 Dessert/Snack Purchase", credit('treat', 1)),
     prereqs: after('intro-01'),
     availableFrom: '2026-12-24',
